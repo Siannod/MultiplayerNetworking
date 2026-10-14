@@ -7,6 +7,7 @@ using System.Threading;
 using Packet_Library;
 using Game_Client.Core.Utilities;
 using Game_Client.Core;
+using System.Diagnostics;
 
 namespace Game_Client.GameCode
 {
@@ -38,32 +39,67 @@ namespace Game_Client.GameCode
 
         public Action<int> OnClientIDUpdate;
 
+        TcpClient m_TcpClient;
+        NetworkStream m_Stream;
+        StreamReader m_Reader;
+        StreamWriter m_Writer;
+
 
 
         ClientNetworking()
         {
+            m_TcpClient = new TcpClient();
         }
 
         public bool Connect(string ip, int port)
         {
+            try
+            {
+                m_TcpClient.Connect(ip, port);
+                m_Stream = m_TcpClient.GetStream();
+                m_Reader = new StreamReader(m_Stream, Encoding.UTF8);
+                m_Writer = new StreamWriter(m_Stream, Encoding.UTF8);
+                return true;
+            }
+            catch (Exception e)
+            {
+            }
             return false;
         }
 
         public void Run()
         {
+            Thread t = new Thread(new ThreadStart(TcpProcessServerResponse));
+            t.Name = "TCP PROCESS SERVER RESPONSE";
+            t.Start();
         }
 
         private void TcpProcessServerResponse()
         {
+            try
+            {
+                while(m_TcpClient.Connected)
+                {
+                    string message = m_Reader.ReadLine();
+                    Debug.WriteLine("Server said " + message);
+                }
+            }
+            catch(Exception e)
+            {
+
+            }
         }
 
         public void TCPSendMessage(string message)
         {
+            m_Writer.WriteLine(message);
+            m_Writer.Flush();
         }
 
         public void Login()
         {
             SetClientID(0);
+            TCPSendMessage("Hello, I want to connect");
         }
 
         /// <summary>

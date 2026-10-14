@@ -22,8 +22,8 @@ namespace Game_Client
 
             m_Scenes = new List<Scene>();
 
-            //LoadScene(new MenuScene(this));
-            LoadScene(new ShipGameScene(this));
+            LoadScene(new MenuScene(this));
+            //LoadScene(new ShipGameScene(this));
             //LoadScene(new PhyscsGameScene(this));
             //LoadScene(new EmptyGameSceneExample(this));
         }
