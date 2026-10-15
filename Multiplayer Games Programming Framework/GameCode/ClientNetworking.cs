@@ -63,6 +63,7 @@ namespace Game_Client.GameCode
             }
             catch (Exception e)
             {
+                Debug.WriteLine("Error received: " + e);
             }
             return false;
         }
@@ -86,7 +87,7 @@ namespace Game_Client.GameCode
             }
             catch(Exception e)
             {
-
+                Debug.WriteLine("Error: " + e);
             }
         }
 

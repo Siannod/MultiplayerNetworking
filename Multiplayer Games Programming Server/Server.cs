@@ -1,22 +1,25 @@
-﻿using System.Collections.Concurrent;
-using System.Net.Sockets;
+﻿using Packet_Library;
+using System.Collections.Concurrent;
 using System.Net;
-using Packet_Library;
-using System.Text;
+using System.Net.Sockets;
 using System.Net.WebSockets;
+using System.Reflection.PortableExecutable;
+using System.Text;
 
 namespace Game_Server
 {
 	internal class Server
 	{
 		TcpListener m_TcpListener;
-
+		int m_id;
 		ConcurrentDictionary<int, ConnectedUser> m_Clients;
 
 		public Server(string ipAddress, int port)
 		{
+			m_Clients = new ConcurrentDictionary<int, ConnectedUser>();
 			IPAddress ip = IPAddress.Parse(ipAddress);
 			m_TcpListener = new TcpListener(ip, port);
+			m_id = 0;
 		}
 
 		public void Start()
@@ -24,8 +27,16 @@ namespace Game_Server
 			try
 			{
 				m_TcpListener.Start();
+
 				Socket socket = m_TcpListener.AcceptSocket();
-				ClientMethod(socket);
+
+				ConnectedUser u = new ConnectedUser(socket, ClientMethod);
+
+				m_Clients.TryAdd(m_id, u);
+                m_Clients[m_id].t.Start(m_id);
+
+                m_id++;
+
 			}
 			catch(Exception e)
 			{
@@ -38,29 +49,26 @@ namespace Game_Server
 			m_TcpListener.Stop();
 		}
 
-		private void ClientMethod(Socket socket)
+		private void ClientMethod(object objid)
 		{
-			try
+			string? message;
+            int id = (int)objid;
+            try
 			{
-				string? message;
-				NetworkStream stream = new NetworkStream(socket, false);
-				StreamReader reader = new StreamReader(stream, Encoding.UTF8);
-				StreamWriter writer = new StreamWriter(stream, Encoding.UTF8);
-
 				
-				while ((message = reader.ReadLine()) != null)
-				{
-					Console.WriteLine("Message Receieved; " + message);
-					writer.WriteLine("Logged In");
-					writer.Flush(); // must flush anytime the writer writes line
-				}
-			}
+                while ((message = m_Clients[id].Read()) != null)
+                {
+                    m_Clients[id].Send(message);
+
+                }
+
+            }
 			catch ( Exception e)
 			{
 				Console.WriteLine("Error: " + e);
 			}
 
-			socket?.Close(); // The only piece of persistent data
+			m_Clients[id].Close(); // The only piece of persistent data
 		}
 	}
 }
