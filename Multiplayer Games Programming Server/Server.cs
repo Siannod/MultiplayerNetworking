@@ -59,7 +59,6 @@ namespace Game_Server
                 while ((message = m_Clients[id].Read()) != null)
                 {
                     m_Clients[id].Send(message);
-
                 }
 
             }

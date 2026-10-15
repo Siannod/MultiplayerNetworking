@@ -28,7 +28,7 @@ namespace Game_Server
 			socket?.Close();
 		}
 
-		public string Read()
+		public string? Read()
 		{
 			
 			return reader.ReadLine();
