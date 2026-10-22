@@ -40,7 +40,7 @@ namespace Game_Server
 			Console.WriteLine(message);
 			writer.Flush();
 			Packet? m = Packet.Deserialise(message);
-			writer.WriteLine("Logged in");
+			Debug.WriteLine("Logged in");
 			writer.Flush(); // must flush anytime writer writes line
 			
 		}
