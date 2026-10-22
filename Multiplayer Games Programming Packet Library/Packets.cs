@@ -21,11 +21,12 @@ namespace Packet_Library
 		public string ToJson()
 		{
 			var options = new JsonSerializerOptions
-			{
-				Converters = {new PacketConverter() },
-				IncludeFields = true,
-			};
-			return JsonSerializer.Serialize(this, options);
+            {
+                Converters = { new PacketConverter() },
+                IncludeFields = true,
+            };
+
+            return JsonSerializer.Serialize(this, options);
 		}
 
 		public static Packet? Deserialise(string  json)
@@ -43,9 +44,9 @@ namespace Packet_Library
 	public class Message : Packet
 	{
 		[JsonPropertyName("Sender")]
-		int m_SenderID { get; set; }
+		public int m_SenderID { get; set; }
 		[JsonPropertyName("Message")]
-		string m_Message { get; set; }
+		public string m_Message { get; set; }
 
 
 		public Message()
@@ -66,23 +67,28 @@ namespace Packet_Library
 		}
 	}
 
-	class PacketConverter : JsonConverter<Packet>
-	{
+    class PacketConverter : JsonConverter<Packet>
+    {
         public override Packet? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
             using (JsonDocument doc = JsonDocument.ParseValue(ref reader))
-			{
-				var root = doc.RootElement;
-				if(root.TryGetProperty("Type", out var typeProperty))
-				{
-					if (typeProperty.GetByte() == (byte)PacketType.MSG)
-					{
-						return JsonSerializer.Deserialize<Message>(root.GetRawText(), options);
-					}
-				}
-			}
-			throw new JsonException("Uknown Type");
+            {
+                var root = doc.RootElement;
+                if (root.TryGetProperty("Type", out var typeProperty))
+                {
+                    if (typeProperty.GetByte() == (byte)PacketType.MSG)
+                    {
+                        return JsonSerializer.Deserialize<Message>(root.GetRawText(), options);
+                    }
+
+                    
+                    // Add more types here
+                }
+            }
+
+            throw new JsonException("Unknown type");
         }
+
         public override void Write(Utf8JsonWriter writer, Packet value, JsonSerializerOptions options)
         {
             JsonSerializer.Serialize(writer, value, value.GetType(), options);

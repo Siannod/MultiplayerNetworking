@@ -60,7 +60,7 @@ namespace Game_Server
                 {
                     Message msg = new Message(m_id, "Jackie got a switch");
                     string msgJson = msg.ToJson();
-
+					
                     m_Clients[id].Send(msgJson);
                 }
 
