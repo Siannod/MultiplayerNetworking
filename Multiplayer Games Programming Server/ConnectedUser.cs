@@ -12,9 +12,11 @@ namespace Game_Server
 		StreamWriter writer;
 		Socket socket;
 		public Thread t;
+		private int m_id;
 
-		public ConnectedUser(Socket socket, ParameterizedThreadStart ClientMethod)
+		public ConnectedUser(Socket socket, ParameterizedThreadStart ClientMethod, int id)
 		{
+			m_id = id;
 			t = new Thread(ClientMethod);
 			this.socket = socket;
 			stream = new NetworkStream(socket, false);
@@ -30,15 +32,22 @@ namespace Game_Server
 
 		public string? Read()
 		{
-			
 			return reader.ReadLine();
 		}
 
 		public void Send(string message)
 		{
-			Console.WriteLine("Message Received: " + message);
+			Console.WriteLine(message);
+			writer.Flush();
+			Packet? m = Packet.Deserialise(message);
 			writer.WriteLine("Logged in");
 			writer.Flush(); // must flush anytime writer writes line
+			
+		}
+
+		public void SendToServer()
+		{
+
 		}
 	}
 }

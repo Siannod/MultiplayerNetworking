@@ -14,7 +14,10 @@ namespace Packet_Library
 	{
 		[JsonPropertyName("Type")]
 		public PacketType m_Type { get; set; }
-
+		public virtual void PrintToConsole()
+		{
+			Console.WriteLine("This is the base class");
+		}
 		public string ToJson()
 		{
 			var options = new JsonSerializerOptions
@@ -39,8 +42,28 @@ namespace Packet_Library
 
 	public class Message : Packet
 	{
-		[JsonPropertyName("")]
-		string x;
+		[JsonPropertyName("Sender")]
+		int m_SenderID { get; set; }
+		[JsonPropertyName("Message")]
+		string m_Message { get; set; }
+
+
+		public Message()
+		{
+			m_Type = PacketType.MSG;
+		}
+
+		public Message(int id, string msg)
+		{
+			m_Type = PacketType.MSG;
+			m_SenderID = id;
+			m_Message = msg;
+		}
+
+		public override void PrintToConsole()
+		{
+			Console.WriteLine("{0}: {1}", m_SenderID, m_Message);
+		}
 	}
 
 	class PacketConverter : JsonConverter<Packet>

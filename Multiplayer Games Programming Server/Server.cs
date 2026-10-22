@@ -30,7 +30,7 @@ namespace Game_Server
 
 				Socket socket = m_TcpListener.AcceptSocket();
 
-				ConnectedUser u = new ConnectedUser(socket, ClientMethod);
+				ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_id);
 
 				m_Clients.TryAdd(m_id, u);
                 m_Clients[m_id].t.Start(m_id);
@@ -58,7 +58,10 @@ namespace Game_Server
 				
                 while ((message = m_Clients[id].Read()) != null)
                 {
-                    m_Clients[id].Send(message);
+                    Message msg = new Message(m_id, "Jackie got a switch");
+                    string msgJson = msg.ToJson();
+
+                    m_Clients[id].Send(msgJson);
                 }
 
             }
