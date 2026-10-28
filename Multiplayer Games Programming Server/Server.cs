@@ -58,13 +58,16 @@ namespace Game_Server
             int id = (int)objid;
             try
 			{
-				
                 while ((message = m_Clients[id].Read()) != null)
                 {
-                    Message msg = new Message(m_id, "Jackie got a switch");
-                    string msgJson = msg.ToJson();
-					
-                    m_Clients[id].Send(msgJson);
+					Packet? msgJson = Packet.Deserialise(message);
+					switch(msgJson.m_Type)
+					{
+						case PacketType.MSG:
+							msgJson.PrintToConsole();
+                            break;
+					}
+                    
                 }
 
             }

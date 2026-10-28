@@ -100,8 +100,9 @@ namespace Game_Client.GameCode
         public void Login()
         {
             SetClientID(0);
-            
-            TCPSendMessage("Hello, I want to connect");
+            Message msg = new Message(m_ClientID, "I want to connect");
+            string msgJson = msg.ToJson();  
+            TCPSendMessage(msgJson);
         }
 
         /// <summary>
