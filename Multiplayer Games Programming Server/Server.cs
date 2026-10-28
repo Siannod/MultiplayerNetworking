@@ -65,6 +65,7 @@ namespace Game_Server
 					{
 						case PacketType.MSG:
 							msgJson.PrintToConsole();
+							
                             break;
 					}
                     

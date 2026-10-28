@@ -59,6 +59,7 @@ namespace Game_Client.GameCode
                 m_Stream = m_TcpClient.GetStream();
                 m_Reader = new StreamReader(m_Stream, Encoding.UTF8);
                 m_Writer = new StreamWriter(m_Stream, Encoding.UTF8);
+                Run();
                 return true;
             }
             catch (Exception e)
@@ -82,6 +83,7 @@ namespace Game_Client.GameCode
                 while(m_TcpClient.Connected)
                 {
                     string message = m_Reader.ReadLine();
+                    Debug.WriteLine("Listening");
                     Debug.WriteLine("Server said " + message);
                 }
             }
