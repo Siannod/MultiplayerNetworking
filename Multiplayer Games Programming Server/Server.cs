@@ -26,7 +26,9 @@ namespace Game_Server
 		{
 			try
 			{
-				m_TcpListener.Start();
+                m_TcpListener.Start();
+                while (true)
+				{
 
 				Socket socket = m_TcpListener.AcceptSocket();
 
@@ -35,7 +37,8 @@ namespace Game_Server
 				m_Clients.TryAdd(m_id, u);
                 m_Clients[m_id].t.Start(m_id);
 
-                m_id++;
+					m_id++;
+				}
 
 			}
 			catch(Exception e)

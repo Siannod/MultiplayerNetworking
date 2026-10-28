@@ -100,6 +100,7 @@ namespace Game_Client.GameCode
         public void Login()
         {
             SetClientID(0);
+            
             TCPSendMessage("Hello, I want to connect");
         }
 
