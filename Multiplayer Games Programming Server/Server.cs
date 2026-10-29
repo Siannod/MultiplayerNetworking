@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
+using System.Numerics;
 using System.Reflection.PortableExecutable;
 using System.Text;
 
@@ -29,14 +30,12 @@ namespace Game_Server
                 m_TcpListener.Start();
                 while (true)
 				{
+					Socket socket = m_TcpListener.AcceptSocket();
+					ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_id);
 
-				Socket socket = m_TcpListener.AcceptSocket();
-
-				ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_id);
-
-				m_Clients.TryAdd(m_id, u);
-                m_Clients[m_id].t.Start(m_id);
-
+					m_Clients.TryAdd(m_id, u);
+					m_Clients[m_id].t.Start(m_id);
+					
 					m_id++;
 				}
 
@@ -60,13 +59,22 @@ namespace Game_Server
 			{
                 while ((message = m_Clients[id].Read()) != null)
                 {
-					Packet? msgJson = Packet.Deserialise(message);
-					switch(msgJson.m_Type)
+					Packet? packet = Packet.Deserialise(message);
+					switch(packet.m_Type)
 					{
 						case PacketType.MSG:
-							msgJson.PrintToConsole();
-							
+							Message msg = (Message)packet;
+                            msg.PrintToConsole();
                             break;
+						case PacketType.POSITION:
+							foreach(ConnectedUser user in m_Clients.Values)
+							{
+								if (user.GetID() != id)
+								{
+									user.Send(packet);
+								}
+							}
+							break;
 					}
                     
                 }

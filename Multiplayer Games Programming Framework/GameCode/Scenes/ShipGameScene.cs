@@ -6,12 +6,14 @@ using System.Diagnostics;
 using Game_Client.GameCode.Components;
 using Game_Client.Core.Utilities;
 using Game_Client.GameCode.Prefabs;
+using Game_Client.GameCode;
 
 namespace Game_Client
 {
     internal class ShipGameScene : Scene
 	{
 		ShipGO m_Player;
+		GameObject m_RemoteShip;
 		ShipGameModeUI m_UI;
 		List<Target> m_Targets; 
 		Random m_Random = new Random();
@@ -47,11 +49,17 @@ namespace Game_Client
 
 				m_Targets.Add(targetComponent); //add the target to the list of targets
             }
-
-			m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
-			m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
-
-
+			if (ClientNetworking.m_Instance.ClientID == 0)
+			{
+				m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
+				m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
+			}
+			else
+			{
+				m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
+				m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+				ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
+			}
             GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
             m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
 
@@ -62,7 +70,11 @@ namespace Game_Client
 		{
 			return "GameScene";
 		}
-
+		void MoveRemotePlayer(Vector2 position, float rotation)
+		{
+			m_RemoteShip.m_Transform.Position = position;
+			m_RemoteShip.m_Transform.Rotation = rotation;
+		}
 		protected override World CreateWorld()
 		{
 			return new World(Vector2.Zero); // no gravity

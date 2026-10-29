@@ -1,4 +1,5 @@
-﻿using System.Net.Sockets;
+﻿using System.Diagnostics;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Packet_Library;
@@ -34,13 +35,16 @@ namespace Game_Server
 		{
 			return reader.ReadLine();
 		}
-
-		public void Send(string message)
+		public int GetID()
 		{
-			Console.WriteLine(message);
+			return m_id;
+		}
+		public void Send(Packet message)
+		{
+			writer.WriteLine("Hello");
 			writer.Flush();
-			Packet? m = Packet.Deserialise(message);
-			m.PrintToConsole();
+			string? m = message.ToJson();
+			writer.WriteLine(m);
 			//Debug.WriteLine("Logged in");
 			writer.Flush(); // must flush anytime writer writes line
 			

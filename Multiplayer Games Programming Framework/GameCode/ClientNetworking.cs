@@ -8,6 +8,7 @@ using Packet_Library;
 using Game_Client.Core.Utilities;
 using Game_Client.Core;
 using System.Diagnostics;
+using System.Numerics;
 
 namespace Game_Client.GameCode
 {
@@ -38,6 +39,7 @@ namespace Game_Client.GameCode
         }
 
         public Action<int> OnClientIDUpdate;
+        public Action<Vector2, float> onRemoteShipMovement;
 
         TcpClient m_TcpClient;
         NetworkStream m_Stream;
@@ -80,12 +82,29 @@ namespace Game_Client.GameCode
         {
             try
             {
+                Debug.WriteLine("Testing");
                 while(m_TcpClient.Connected)
                 {
+                    Debug.Write("Hello");
                     string message = m_Reader.ReadLine();
-                    Debug.WriteLine("Listening");
+                    Debug.WriteLine(message);
                     Debug.WriteLine("Server said " + message);
-                }
+
+
+                    Packet packet = Packet.Deserialise(message);
+                    switch (packet.m_Type)
+                    {
+                        case PacketType.MSG:
+                            Message msg = (Message)packet;
+                            msg.PrintToConsole();
+                            break;
+                        case PacketType.POSITION:
+                            PositionPacket positionPacket = (PositionPacket)packet;
+                            onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
+                            break;
+                    }
+
+                }              
             }
             catch(Exception e)
             {

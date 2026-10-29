@@ -1,7 +1,9 @@
 ﻿using Game_Client.Core.Utilities;
+using Game_Client.GameCode;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using System;
+using Packet_Library;
 namespace Game_Client
 {
     internal class LocalMovement : Component
@@ -38,6 +40,7 @@ namespace Game_Client
             Vector2 direction = -(Camera.ScreenToWorldPoint(new Vector2(mouseState.X, mouseState.Y)) - m_GameObject.m_Transform.Position); //Get the vector between the mouse and the GameObject
 
             m_Rigidbody.UpdateRotation(-MathF.Atan2(direction.X, direction.Y));
+            ClientNetworking.m_Instance.TCPSendMessage(new PositionPacket(m_Transform.Position.X, m_Transform.Position.Y, m_Transform.Rotation).ToJson());
 		}
 	}
 }

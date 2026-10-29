@@ -7,7 +7,8 @@ namespace Packet_Library
 {
 	public enum PacketType
 	{
-		MSG
+		MSG,
+		POSITION
 	}
 
 	public class Packet
@@ -81,7 +82,11 @@ namespace Packet_Library
                         return JsonSerializer.Deserialize<Message>(root.GetRawText(), options);
                     }
 
-                    
+					if (typeProperty.GetByte() == (byte)PacketType.POSITION)
+					{
+                        return JsonSerializer.Deserialize<PositionPacket>(root.GetRawText(), options);
+                    }
+
                     // Add more types here
                 }
             }
@@ -94,4 +99,28 @@ namespace Packet_Library
             JsonSerializer.Serialize(writer, value, value.GetType(), options);
         }
     }
+
+	public class PositionPacket : Packet
+	{
+		[JsonPropertyName("Pos - x")]
+		public float m_X;
+		[JsonPropertyName("Pos - y")]
+		public float m_Y;
+
+		[JsonPropertyName("Rotation")]
+		public float m_Rotation;
+
+		public PositionPacket()
+		{
+			m_Type = PacketType.POSITION;
+		}
+
+		public PositionPacket(float x, float y, float rotation)
+		{
+			m_Type = PacketType.POSITION;
+			m_X = x;
+			m_Y = y;
+			m_Rotation = rotation;
+		}
+	}
 }
