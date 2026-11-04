@@ -70,7 +70,7 @@ namespace Game_Client
 		{
 			return "GameScene";
 		}
-		public void MoveRemotePlayer(Vector2 position, float rotation)
+		public void MoveRemotePlayer(System.Numerics.Vector2 position, float rotation)
 		{
 			m_RemoteShip.m_Transform.Position = position;
 			m_RemoteShip.m_Transform.Rotation = rotation;

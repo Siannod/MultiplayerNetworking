@@ -41,11 +41,9 @@ namespace Game_Server
 		}
 		public void Send(Packet message)
 		{
-			writer.WriteLine("Hello");
-			writer.Flush();
+			
 			string? m = message.ToJson();
 			writer.WriteLine(m);
-			//Debug.WriteLine("Logged in");
 			writer.Flush(); // must flush anytime writer writes line
 			
 		}

@@ -33,6 +33,7 @@ namespace Game_Client.GameCode
         /// only update this from the SetClientID Function
         /// </summary>
         int m_ClientID = -1;
+        int m_NextID = 0;
         public int ClientID
         {
             get { return m_ClientID; }
@@ -85,7 +86,7 @@ namespace Game_Client.GameCode
                 Debug.WriteLine("Testing");
                 while(m_TcpClient.Connected)
                 {
-                    Debug.Write("Hello");
+                    
                     string message = m_Reader.ReadLine();
                     Debug.WriteLine(message);
                     Debug.WriteLine("Server said " + message);
@@ -101,6 +102,10 @@ namespace Game_Client.GameCode
                         case PacketType.POSITION:
                             PositionPacket positionPacket = (PositionPacket)packet;
                             onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
+                            break;
+                        case PacketType.LOGIN:
+                            LoginPacket loginPacket = (LoginPacket)packet;
+                            SetClientID(loginPacket.ID);
                             break;
                     }
 
@@ -133,7 +138,9 @@ namespace Game_Client.GameCode
         public void SetClientID(int networkID)
         {
             m_ClientID = networkID;
+            
             OnClientIDUpdate(networkID);
+            
         }
     }
 }

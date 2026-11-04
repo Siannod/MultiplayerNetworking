@@ -8,7 +8,8 @@ namespace Packet_Library
 	public enum PacketType
 	{
 		MSG,
-		POSITION
+		POSITION,
+		LOGIN
 	}
 
 	public class Packet
@@ -87,6 +88,11 @@ namespace Packet_Library
                         return JsonSerializer.Deserialize<PositionPacket>(root.GetRawText(), options);
                     }
 
+					if(typeProperty.GetByte() == (byte)PacketType.LOGIN)
+					{
+                        return JsonSerializer.Deserialize<LoginPacket>(root.GetRawText(), options);
+
+                    }
                     // Add more types here
                 }
             }
@@ -123,4 +129,22 @@ namespace Packet_Library
 			m_Rotation = rotation;
 		}
 	}
+
+	public class LoginPacket : Packet
+	{
+		[JsonPropertyName("ID")]
+		public int ID;
+
+		public LoginPacket()
+		{
+			m_Type = PacketType.LOGIN;
+		}
+
+		public LoginPacket(int id)
+		{
+			m_Type = PacketType.LOGIN;
+			ID = id;
+		}
+	}
+
 }

@@ -35,8 +35,10 @@ namespace Game_Server
 
 					m_Clients.TryAdd(m_id, u);
 					m_Clients[m_id].t.Start(m_id);
-					
+					LoginPacket log = new LoginPacket(m_id);
+					m_Clients[m_id].Send(log);
 					m_id++;
+
 				}
 
 			}
@@ -65,6 +67,7 @@ namespace Game_Server
 						case PacketType.MSG:
 							Message msg = (Message)packet;
                             msg.PrintToConsole();
+
                             break;
 						case PacketType.POSITION:
 							foreach(ConnectedUser user in m_Clients.Values)
