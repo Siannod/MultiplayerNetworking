@@ -9,7 +9,8 @@ namespace Packet_Library
 	{
 		MSG,
 		POSITION,
-		LOGIN
+		LOGIN,
+		USERJOINED
 	}
 
 	public class Packet
@@ -83,14 +84,19 @@ namespace Packet_Library
                         return JsonSerializer.Deserialize<Message>(root.GetRawText(), options);
                     }
 
-					if (typeProperty.GetByte() == (byte)PacketType.POSITION)
+					else if (typeProperty.GetByte() == (byte)PacketType.POSITION)
 					{
                         return JsonSerializer.Deserialize<PositionPacket>(root.GetRawText(), options);
                     }
 
-					if(typeProperty.GetByte() == (byte)PacketType.LOGIN)
+					else if(typeProperty.GetByte() == (byte)PacketType.LOGIN)
 					{
                         return JsonSerializer.Deserialize<LoginPacket>(root.GetRawText(), options);
+
+                    }
+                    else if (typeProperty.GetByte() == (byte)PacketType.USERJOINED)
+                    {
+                        return JsonSerializer.Deserialize<UserJoinedPacket>(root.GetRawText(), options);
 
                     }
                     // Add more types here
@@ -144,6 +150,22 @@ namespace Packet_Library
 		{
 			m_Type = PacketType.LOGIN;
 			ID = id;
+		}
+	}
+
+	public class UserJoinedPacket : Packet
+	{
+		[JsonPropertyName("NewID")]
+		public int NewID;
+
+		public UserJoinedPacket()
+		{
+			m_Type = PacketType.USERJOINED;
+		}
+		public UserJoinedPacket(int joinedID)
+		{
+			m_Type= PacketType.USERJOINED;
+			NewID = joinedID;
 		}
 	}
 

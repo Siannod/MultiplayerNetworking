@@ -41,13 +41,13 @@ namespace Game_Client.GameCode
 
         public Action<int> OnClientIDUpdate;
         public Action<Vector2, float> onRemoteShipMovement;
-
+        public Action<int> onNewUserJoined;
         TcpClient m_TcpClient;
         NetworkStream m_Stream;
         StreamReader m_Reader;
         StreamWriter m_Writer;
 
-
+        ShipGameScene shipgame;
 
         ClientNetworking()
         {
@@ -106,6 +106,14 @@ namespace Game_Client.GameCode
                         case PacketType.LOGIN:
                             LoginPacket loginPacket = (LoginPacket)packet;
                             SetClientID(loginPacket.ID);
+                            break;
+                        case PacketType.USERJOINED:
+                            UserJoinedPacket joinedPack = (UserJoinedPacket)packet;
+                            if (joinedPack.NewID != m_ClientID)
+                            {
+                                onNewUserJoined(joinedPack.NewID);
+                                
+                            }
                             break;
                     }
 

@@ -7,19 +7,22 @@ using Game_Client.GameCode.Components;
 using Game_Client.Core.Utilities;
 using Game_Client.GameCode.Prefabs;
 using Game_Client.GameCode;
-
+using Packet_Library;
 namespace Game_Client
 {
     internal class ShipGameScene : Scene
 	{
 		ShipGO m_Player;
 		GameObject m_RemoteShip;
-		ShipGameModeUI m_UI;
+		GameObject m_RemoteShip2;
+
+        ShipGameModeUI m_UI;
 		List<Target> m_Targets; 
 		Random m_Random = new Random();
 		
 		GameModeState m_GameModeState;
 
+		public Action<int> test;
 		float m_GameTimer = 30.0f;
         int m_Score;
 
@@ -28,6 +31,7 @@ namespace Game_Client
 			m_GameModeState = GameModeState.AWAKE;
 
 			m_Targets = new List<Target>();
+			ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
 		}
 
 		public override void LoadContent()
@@ -56,6 +60,13 @@ namespace Game_Client
 			}
 			else
 			{
+				UserJoinedPacket p = new UserJoinedPacket(ClientNetworking.m_Instance.ClientID);
+				string msg = p.ToJson();
+				ClientNetworking.m_Instance.TCPSendMessage(msg); // send out a packet saying a new user has joined
+
+                m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
+                m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
+                
 				m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
 				m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
 				ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
@@ -65,7 +76,12 @@ namespace Game_Client
 
 			CreateBorder();
 		}
-
+		public void LoadNewUser(int NewID)
+		{
+            m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
+            m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+            ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
+        }
 		protected override string SceneName()
 		{
 			return "GameScene";

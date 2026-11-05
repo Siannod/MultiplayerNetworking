@@ -75,6 +75,18 @@ namespace Game_Server
 								if (user.GetID() != id)
 								{
 									user.Send(packet);
+									
+								}
+							}
+							break;
+						case PacketType.USERJOINED:
+							UserJoinedPacket p = (UserJoinedPacket)packet;
+							foreach(ConnectedUser user in m_Clients.Values)
+							{
+								if (user.GetID() != p.NewID)
+								{
+
+									user.Send(p);
 								}
 							}
 							break;
