@@ -3,6 +3,8 @@ using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
+using Packet_Library;
+using System.Diagnostics;
 
 namespace Game_Client.GameCode.Components
 {
@@ -13,6 +15,7 @@ namespace Game_Client.GameCode.Components
         int m_BulletSpeed = 20;
 
         SpriteRenderer m_SpriteRenderer;
+        GameObject go;
 
         public PlayerWeapon(GameObject gameObject) : base(gameObject)
         {
@@ -32,12 +35,15 @@ namespace Game_Client.GameCode.Components
                     m_FireTimer = m_FireTime;
                 }
             }
+            if (go != null && go.m_Transform != null)
+            ClientNetworking.m_Instance.TCPSendMessage(new BulletPositionPacket(go.m_Transform.Position.X, go.m_Transform.Position.Y, go.m_Transform.Rotation).ToJson());
+
         }
 
         void Fire()
         {
             Vector2 firePoint = m_GameObject.m_Transform.Position + (-m_GameObject.m_Transform.Up * m_SpriteRenderer.m_ScaledSize);
-            GameObject go = GameObject.Instantiate<GameObject>(m_GameObject.m_Scene, new Transform(firePoint, Vector2.One * 0.5f, m_GameObject.m_Transform.Rotation));
+            go = GameObject.Instantiate<GameObject>(m_GameObject.m_Scene, new Transform(firePoint, Vector2.One * 0.5f, m_GameObject.m_Transform.Rotation));
             go.m_Name = "Bullet";
 
             SpriteRenderer sr = go.AddComponent(new SpriteRenderer(go, "Laser"));
@@ -48,8 +54,11 @@ namespace Game_Client.GameCode.Components
             rb.m_Body.IgnoreGravity = true;
             rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Projectile"), Physics.GetCategoryByName("All"));
             rb.m_Body.LinearVelocity = -m_Transform.Up * m_BulletSpeed;
-            
+            // send message saying a new bullet fired
+            ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(go.m_Transform.Position.X, go.m_Transform.Position.Y, ClientNetworking.m_Instance.ClientID).ToJson());
+
             DestoryInTime DiT = go.AddComponent(new DestoryInTime(go, 1.0f));
+
         }
     }
 }

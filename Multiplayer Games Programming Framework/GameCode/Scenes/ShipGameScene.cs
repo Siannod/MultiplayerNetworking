@@ -1,20 +1,21 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Game_Client.Core.Utilities;
+using Game_Client.GameCode;
+using Game_Client.GameCode.Components;
+using Game_Client.GameCode.Prefabs;
+using Microsoft.Xna.Framework;
+using nkast.Aether.Physics2D.Common;
+using nkast.Aether.Physics2D.Dynamics;
+using Packet_Library;
 using System;
 using System.Collections.Generic;
-using nkast.Aether.Physics2D.Dynamics;
 using System.Diagnostics;
-using Game_Client.GameCode.Components;
-using Game_Client.Core.Utilities;
-using Game_Client.GameCode.Prefabs;
-using Game_Client.GameCode;
-using Packet_Library;
 namespace Game_Client
 {
     internal class ShipGameScene : Scene
 	{
 		ShipGO m_Player;
 		GameObject m_RemoteShip;
-		GameObject m_RemoteShip2;
+		
 
         ShipGameModeUI m_UI;
 		List<Target> m_Targets; 
@@ -23,16 +24,19 @@ namespace Game_Client
 		GameModeState m_GameModeState;
 
 		public Action<int> test;
-		float m_GameTimer = 30.0f;
+		float m_GameTimer = 100000.0f;
         int m_Score;
+		List<GameObject> m_Bullets;
 
         public ShipGameScene(SceneManager manager) : base(manager)
 		{
 			m_GameModeState = GameModeState.AWAKE;
 
 			m_Targets = new List<Target>();
-			ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
-		}
+			m_Bullets = new List<GameObject>();
+            ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
+			ClientNetworking.m_Instance.onBulletFired += NewBullet;
+        }
 
 		public override void LoadContent()
 		{
@@ -78,6 +82,7 @@ namespace Game_Client
 		}
 		public void LoadNewUser(int NewID)
 		{
+			
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
             m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
             ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
@@ -99,6 +104,21 @@ namespace Game_Client
         protected override Camera CreateCamera()
         {
 			return new Camera(Vector2.Zero);
+        }
+		protected void NewBullet(float x, float y)
+		{
+			Vector2 firePoint = new Vector2(x, y);
+            GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, 0));
+            go.m_Name = "Bullet";
+
+            SpriteRenderer sr = go.AddComponent(new SpriteRenderer(go, "Laser"));
+            sr.m_DepthLayer = 1;
+            sr.m_Color = Color.Red;
+
+            Rigidbody rb = go.AddComponent(new Rigidbody(go, BodyType.Dynamic, 1, sr.m_TextureSize / 2));
+            rb.m_Body.IgnoreGravity = true;
+            rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Projectile"), Physics.GetCategoryByName("All"));
+            rb.m_Body.LinearVelocity = new Vector2(0, -1) * 1;
         }
 
         public override void Update(float deltaTime)

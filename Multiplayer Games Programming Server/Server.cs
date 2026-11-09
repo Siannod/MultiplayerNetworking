@@ -90,7 +90,25 @@ namespace Game_Server
 								}
 							}
 							break;
-					}
+						case PacketType.BULLETPOSITION:
+                            foreach (ConnectedUser user in m_Clients.Values)
+                            {
+                                if (user.GetID() != id)
+                                {
+                                    user.Send(packet);
+                                }
+                            }
+                            break;
+						case PacketType.BULLETFIRED:
+							foreach (ConnectedUser user in m_Clients.Values)
+							{
+								if (user.GetID() != id)
+								{
+									user.Send(packet);
+								}
+							}
+							break;
+                    }
                     
                 }
 

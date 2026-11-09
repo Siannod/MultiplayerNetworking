@@ -41,6 +41,7 @@ namespace Game_Client.GameCode
 
         public Action<int> OnClientIDUpdate;
         public Action<Vector2, float> onRemoteShipMovement;
+        public Action<float, float> onBulletFired;
         public Action<int> onNewUserJoined;
         TcpClient m_TcpClient;
         NetworkStream m_Stream;
@@ -114,6 +115,15 @@ namespace Game_Client.GameCode
                                 onNewUserJoined(joinedPack.NewID);
                                 
                             }
+                            break;
+                        case PacketType.BULLETPOSITION:
+                            BulletPositionPacket bulletPacket = (BulletPositionPacket)packet;
+             
+                            break;
+                        case PacketType.BULLETFIRED:
+                            BulletFired bulletFiredPacket = (BulletFired)packet;
+                            
+                            onBulletFired?.Invoke(bulletFiredPacket.m_X, bulletFiredPacket.m_Y);
                             break;
                     }
 

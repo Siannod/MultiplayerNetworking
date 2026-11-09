@@ -10,8 +10,10 @@ namespace Packet_Library
 		MSG,
 		POSITION,
 		LOGIN,
-		USERJOINED
-	}
+		USERJOINED,
+		BULLETPOSITION,
+        BULLETFIRED
+    }
 
 	public class Packet
 	{
@@ -99,6 +101,15 @@ namespace Packet_Library
                         return JsonSerializer.Deserialize<UserJoinedPacket>(root.GetRawText(), options);
 
                     }
+					else if (typeProperty.GetByte() == (byte)PacketType.BULLETPOSITION)
+                    {
+                        return JsonSerializer.Deserialize<BulletPositionPacket>(root.GetRawText(), options);
+                    }
+					else if (typeProperty.GetByte() == (byte)PacketType.BULLETFIRED)
+					{
+                        return JsonSerializer.Deserialize<BulletFired>(root.GetRawText(), options);
+
+                    }
                     // Add more types here
                 }
             }
@@ -168,5 +179,49 @@ namespace Packet_Library
 			NewID = joinedID;
 		}
 	}
+    public class BulletPositionPacket : Packet
+    {
+        [JsonPropertyName("Pos - x")]
+        public float m_X;
+        [JsonPropertyName("Pos - y")]
+        public float m_Y;
 
+        [JsonPropertyName("Rotation")]
+        public float m_Rotation;
+
+        public BulletPositionPacket()
+        {
+            m_Type = PacketType.BULLETPOSITION;
+        }
+
+        public BulletPositionPacket(float x, float y, float rotation)
+        {
+            m_Type = PacketType.BULLETPOSITION;
+            m_X = x;
+            m_Y = y;
+            m_Rotation = rotation;
+        }
+    }
+
+	public class BulletFired : Packet
+	{
+        [JsonPropertyName("Pos - x")]
+        public float m_X;
+        [JsonPropertyName("Pos - y")]
+        public float m_Y;
+		[JsonPropertyName("ID")]
+		public int ID;
+
+        public BulletFired()
+        {
+            m_Type = PacketType.BULLETFIRED;
+        }
+        public BulletFired(float x, float y, int ID)
+        {
+            m_Type = PacketType.BULLETFIRED;
+            m_X = x;
+            m_Y = y;
+            this.ID = ID;
+        }
+    }
 }
