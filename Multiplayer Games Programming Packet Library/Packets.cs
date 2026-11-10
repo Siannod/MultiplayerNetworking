@@ -209,6 +209,12 @@ namespace Packet_Library
         public float m_X;
         [JsonPropertyName("Pos - y")]
         public float m_Y;
+		[JsonPropertyName("Up - x")]
+		public float m_upX;
+        [JsonPropertyName("Up - y")]
+        public float m_upY;
+        [JsonPropertyName("Rotation")]
+		public float m_Rotation;
 		[JsonPropertyName("ID")]
 		public int ID;
 
@@ -216,11 +222,14 @@ namespace Packet_Library
         {
             m_Type = PacketType.BULLETFIRED;
         }
-        public BulletFired(float x, float y, int ID)
+		public BulletFired(float x, float y, float rotation, float upX, float upY, int ID)
         {
             m_Type = PacketType.BULLETFIRED;
             m_X = x;
             m_Y = y;
+            m_Rotation = rotation;
+            m_upX = upX;
+            m_upY = upY;
             this.ID = ID;
         }
     }

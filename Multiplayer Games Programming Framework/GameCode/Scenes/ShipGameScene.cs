@@ -105,10 +105,10 @@ namespace Game_Client
         {
 			return new Camera(Vector2.Zero);
         }
-		protected void NewBullet(float x, float y)
+		protected void NewBullet(System.Numerics.Vector2 pos, float rotation, System.Numerics.Vector2 up)
 		{
-			Vector2 firePoint = new Vector2(x, y);
-            GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, 0));
+			Vector2 firePoint = new Vector2(pos.X, pos.Y);
+            GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, rotation));
             go.m_Name = "Bullet";
 
             SpriteRenderer sr = go.AddComponent(new SpriteRenderer(go, "Laser"));
@@ -118,7 +118,9 @@ namespace Game_Client
             Rigidbody rb = go.AddComponent(new Rigidbody(go, BodyType.Dynamic, 1, sr.m_TextureSize / 2));
             rb.m_Body.IgnoreGravity = true;
             rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Projectile"), Physics.GetCategoryByName("All"));
-            rb.m_Body.LinearVelocity = new Vector2(0, -1) * 1;
+            rb.m_Body.LinearVelocity = up * 20;
+            DestoryInTime DiT = go.AddComponent(new DestoryInTime(go, 1.0f));
+
         }
 
         public override void Update(float deltaTime)

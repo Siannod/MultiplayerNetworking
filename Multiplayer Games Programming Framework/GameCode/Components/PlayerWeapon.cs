@@ -37,7 +37,7 @@ namespace Game_Client.GameCode.Components
             }
             if (go != null && go.m_Transform != null)
             ClientNetworking.m_Instance.TCPSendMessage(new BulletPositionPacket(go.m_Transform.Position.X, go.m_Transform.Position.Y, go.m_Transform.Rotation).ToJson());
-
+            
         }
 
         void Fire()
@@ -55,7 +55,7 @@ namespace Game_Client.GameCode.Components
             rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Projectile"), Physics.GetCategoryByName("All"));
             rb.m_Body.LinearVelocity = -m_Transform.Up * m_BulletSpeed;
             // send message saying a new bullet fired
-            ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(go.m_Transform.Position.X, go.m_Transform.Position.Y, ClientNetworking.m_Instance.ClientID).ToJson());
+            ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(go.m_Transform.Position.X, go.m_Transform.Position.Y, go.m_Transform.Rotation, -m_Transform.Up.X, -m_Transform.Up.Y, ClientNetworking.m_Instance.ClientID).ToJson());
 
             DestoryInTime DiT = go.AddComponent(new DestoryInTime(go, 1.0f));
 
