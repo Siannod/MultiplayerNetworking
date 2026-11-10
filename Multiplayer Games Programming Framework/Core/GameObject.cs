@@ -1,4 +1,5 @@
-﻿using nkast.Aether.Physics2D.Dynamics;
+﻿using Game_Client.GameCode;
+using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
 using System;
 using System.Collections.Generic;
@@ -38,6 +39,7 @@ namespace Game_Client
             m_Scene = scene;
             m_Transform = transform;
             m_GameComponents = new List<Component>();
+			
 		}
 
         ~GameObject()

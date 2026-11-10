@@ -43,6 +43,7 @@ namespace Game_Client.GameCode
         public Action<Vector2, float> onRemoteShipMovement;
         public Action<Vector2, float, Vector2> onBulletFired;
         public Action<int> onNewUserJoined;
+        public Action bulletFired;
         TcpClient m_TcpClient;
         NetworkStream m_Stream;
         StreamReader m_Reader;
@@ -122,7 +123,8 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.BULLETFIRED:
                             BulletFired bulletFiredPacket = (BulletFired)packet;
-                            
+                            //bulletFired?.Invoke();
+                            //
                             onBulletFired?.Invoke(new Vector2(bulletFiredPacket.m_X, bulletFiredPacket.m_Y), bulletFiredPacket.m_Rotation, new Vector2(bulletFiredPacket.m_upX, bulletFiredPacket.m_upY));
                             break;
                     }

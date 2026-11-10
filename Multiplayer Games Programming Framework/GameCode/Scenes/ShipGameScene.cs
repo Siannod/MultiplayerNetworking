@@ -24,6 +24,7 @@ namespace Game_Client
 		GameModeState m_GameModeState;
 
 		public Action<int> test;
+		
 		float m_GameTimer = 100000.0f;
         int m_Score;
 		List<GameObject> m_Bullets;
@@ -57,22 +58,27 @@ namespace Game_Client
 
 				m_Targets.Add(targetComponent); //add the target to the list of targets
             }
-			if (ClientNetworking.m_Instance.ClientID == 0)
+			if (ClientNetworking.m_Instance.ClientID == 0) //if first user in
 			{
+				// creates new ship object and attatches local movement
 				m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
 				m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
 			}
-			else
+			else // all subsequent users
 			{
-				UserJoinedPacket p = new UserJoinedPacket(ClientNetworking.m_Instance.ClientID);
+				// send out packet saying a new user has joined
+				UserJoinedPacket p = new UserJoinedPacket(ClientNetworking.m_Instance.ClientID); 
 				string msg = p.ToJson();
 				ClientNetworking.m_Instance.TCPSendMessage(msg); // send out a packet saying a new user has joined
 
+				// create the new players local ship object
                 m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
                 m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
                 
+				// creates a copy of the other players ships
 				m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
 				m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+				//m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
 				ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
 			}
             GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
@@ -82,9 +88,9 @@ namespace Game_Client
 		}
 		public void LoadNewUser(int NewID)
 		{
-			
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
             m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+            //m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
             ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
         }
 		protected override string SceneName()
