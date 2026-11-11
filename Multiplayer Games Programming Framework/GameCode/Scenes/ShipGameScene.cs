@@ -78,7 +78,6 @@ namespace Game_Client
 				// creates a copy of the other players ships
 				m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
 				m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
-				//m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
 				ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
 			}
             GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
@@ -90,7 +89,6 @@ namespace Game_Client
 		{
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
             m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
-            //m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
             ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
         }
 		protected override string SceneName()
