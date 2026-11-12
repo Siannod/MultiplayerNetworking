@@ -8,6 +8,8 @@ namespace Game_Client.Core.Utilities
 	{
 		public static GraphicsDevice GraphicsDevice;
 
+        public static bool WindowFocused = false;  
+
         public static Viewport Viewport { get { return GraphicsDevice.Viewport; } }
 
         public static readonly int InitScreenWidth = 640;

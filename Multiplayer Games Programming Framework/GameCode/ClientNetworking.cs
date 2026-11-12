@@ -8,7 +8,7 @@ using Packet_Library;
 using Game_Client.Core.Utilities;
 using Game_Client.Core;
 using System.Diagnostics;
-using System.Numerics;
+using Microsoft.Xna.Framework;
 
 namespace Game_Client.GameCode
 {
@@ -90,8 +90,8 @@ namespace Game_Client.GameCode
                 {
                     
                     string message = m_Reader.ReadLine();
-                    Debug.WriteLine(message);
-                    Debug.WriteLine("Server said " + message);
+                   // Debug.WriteLine(message);
+                   // Debug.WriteLine("Server said " + message);
 
 
                     Packet packet = Packet.Deserialise(message);

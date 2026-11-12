@@ -23,6 +23,7 @@ namespace Game_Client.Core
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
             GameCode.ClientNetworking.m_Instance.OnClientIDUpdate += UpdateWindowNameWithClientID;
+            
         }
 
         protected override void Initialize()
@@ -41,6 +42,7 @@ namespace Game_Client.Core
         protected override void Update(GameTime gameTime)
         {
             float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            Graphics.WindowFocused = IsActive;
 
             if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed || Keyboard.GetState().IsKeyDown(Keys.Escape))
                 Exit();

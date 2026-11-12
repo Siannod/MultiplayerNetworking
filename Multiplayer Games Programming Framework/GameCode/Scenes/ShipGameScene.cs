@@ -77,8 +77,12 @@ namespace Game_Client
                 
 				// creates a copy of the other players ships
 				m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
-				m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
-				ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
+				SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+                Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
+                rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Player"), Physics.GetCategoryByName("All"));
+
+
+                ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
 			}
             GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
             m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
@@ -88,17 +92,22 @@ namespace Game_Client
 		public void LoadNewUser(int NewID)
 		{
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
-            m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+            SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+            Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
+            rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Player"), Physics.GetCategoryByName("All"));
             ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
         }
 		protected override string SceneName()
 		{
 			return "GameScene";
 		}
-		public void MoveRemotePlayer(System.Numerics.Vector2 position, float rotation)
+		public void MoveRemotePlayer(Vector2 position, float rotation)
 		{
-			m_RemoteShip.m_Transform.Position = position;
-			m_RemoteShip.m_Transform.Rotation = rotation;
+			Rigidbody rb = m_RemoteShip.GetComponent<Rigidbody>();
+			rb.UpdatePosition(position);
+			rb.UpdateRotation(MathHelper.ToRadians(rotation));
+			//m_RemoteShip.m_Transform.Position = position;
+			//m_RemoteShip.m_Transform.Rotation = rotation;
 		}
 		protected override World CreateWorld()
 		{
@@ -109,7 +118,7 @@ namespace Game_Client
         {
 			return new Camera(Vector2.Zero);
         }
-		protected void NewBullet(System.Numerics.Vector2 pos, float rotation, System.Numerics.Vector2 up)
+		protected void NewBullet(Vector2 pos, float rotation, Vector2 up)
 		{
 			Vector2 firePoint = new Vector2(pos.X, pos.Y);
             GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, rotation));

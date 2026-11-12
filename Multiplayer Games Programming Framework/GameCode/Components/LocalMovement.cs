@@ -32,15 +32,18 @@ namespace Game_Client
             
             Vector2 Movement = (m_Transform.Right * input.X) + (m_Transform.Up * input.Y);
 			m_Rigidbody.m_Body.LinearVelocity = (Movement * m_Speed * deltaTime);
-            
-            //Rotation to follow mouse
-            MouseState mouseState = Mouse.GetState(); //Get the mouse
-            Vector2 mouseWorldPoint = Camera.ScreenToWorldPoint(new Vector2(mouseState.X, mouseState.Y)); //Get the mouse position in world space
 
-            Vector2 direction = -(Camera.ScreenToWorldPoint(new Vector2(mouseState.X, mouseState.Y)) - m_GameObject.m_Transform.Position); //Get the vector between the mouse and the GameObject
+            if (Graphics.WindowFocused)
+            {
+                //Rotation to follow mouse
+                MouseState mouseState = Mouse.GetState(); //Get the mouse
+                Vector2 mouseWorldPoint = Camera.ScreenToWorldPoint(new Vector2(mouseState.X, mouseState.Y)); //Get the mouse position in world space
 
-            m_Rigidbody.UpdateRotation(-MathF.Atan2(direction.X, direction.Y));
-            ClientNetworking.m_Instance.TCPSendMessage(new PositionPacket(m_Transform.Position.X, m_Transform.Position.Y, m_Transform.Rotation).ToJson());
+                Vector2 direction = -(Camera.ScreenToWorldPoint(new Vector2(mouseState.X, mouseState.Y)) - m_GameObject.m_Transform.Position); //Get the vector between the mouse and the GameObject
+
+                m_Rigidbody.UpdateRotation(-MathF.Atan2(direction.X, direction.Y));
+            }
+                ClientNetworking.m_Instance.TCPSendMessage(new PositionPacket(m_Transform.Position.X, m_Transform.Position.Y, m_Transform.Rotation).ToJson());
 		}
 	}
 }
