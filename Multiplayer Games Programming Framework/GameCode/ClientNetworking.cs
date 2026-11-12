@@ -114,7 +114,6 @@ namespace Game_Client.GameCode
                             if (joinedPack.NewID != m_ClientID)
                             {
                                 onNewUserJoined(joinedPack.NewID);
-                                
                             }
                             break;
                         case PacketType.BULLETPOSITION:
