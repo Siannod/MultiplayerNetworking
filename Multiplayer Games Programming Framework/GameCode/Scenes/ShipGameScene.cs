@@ -73,7 +73,7 @@ namespace Game_Client
                 targetComponent.Init((i + 1) * 100, i); //set the point allocation and ID of the target object
                 targetComponent.onDestroy += TargetDestroyed; //subscribe to the on Destroy Event. 
 
-                m_Targets.Add(targetComponent); //add the target to the list of targets
+                m_Targets[i] = (targetComponent); //add the target to the list of targets
             }
         }
 		
@@ -81,10 +81,10 @@ namespace Game_Client
 		{
 			base.LoadContent();
 
+            LoadTargets();
 
-			if (ClientNetworking.m_Instance.ClientID == 0) //if first user in
+            if (ClientNetworking.m_Instance.ClientID == 0) //if first user in
 			{
-                LoadTargets();
                 // creates new ship object and attatches local movement
                 m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
 				m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
