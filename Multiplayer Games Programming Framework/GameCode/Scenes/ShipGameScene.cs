@@ -37,40 +37,64 @@ namespace Game_Client
 			m_Bullets = new List<GameObject>();
             ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
 			ClientNetworking.m_Instance.onBulletFired += NewBullet;
+			ClientNetworking.m_Instance.onReceiveTargets += LoadTargets;
         }
 
+		
+		public void LoadTargets()
+		{
+            Random rnd = new Random();
+
+            // generate the list of targets
+
+            for (int i = 0; i < 5; i++)
+            {
+                int scale = m_Random.Next(3, 6);
+                TargetGO target = GameObject.Instantiate<TargetGO>(this, new Transform(new Vector2(m_Random.Next(-400, 400), m_Random.Next(-15, 150)),
+                                                                                            new Vector2(scale, scale),
+                                                                                            0));
+
+                Target targetComponent = target.GetComponent<Target>();
+                targetComponent.Init((i + 1) * 100, i); //set the point allocation and ID of the target object
+                targetComponent.onDestroy += TargetDestroyed; //subscribe to the on Destroy Event. 
+
+                m_Targets.Add(targetComponent); //add the target to the list of targets
+            }
+        }
+		public void LoadTargets(List<float> x, List<float> y, List<int> scale)
+		{
+            for (int i = 0; i < x.Count; i++)
+            {
+                TargetGO target = GameObject.Instantiate<TargetGO>(this, new Transform(new Vector2(x[i], y[i]),
+                                                                                            new Vector2(scale[i], scale[i]),
+                                                                                            0));
+
+                Target targetComponent = target.GetComponent<Target>();
+                targetComponent.Init((i + 1) * 100, i); //set the point allocation and ID of the target object
+                targetComponent.onDestroy += TargetDestroyed; //subscribe to the on Destroy Event. 
+
+                m_Targets.Add(targetComponent); //add the target to the list of targets
+            }
+        }
+		
 		public override void LoadContent()
 		{
 			base.LoadContent();
 
-			Random rnd = new Random();
 
-			for(int i = 0; i < 5; i++)
-			{
-				int scale = m_Random.Next(3, 6);
-                TargetGO target = GameObject.Instantiate<TargetGO>(this, new Transform(new Vector2(m_Random.Next(-400, 400), m_Random.Next(-15, 150)),
-																							new Vector2(scale,scale),
-																							0));
-
-				Target targetComponent = target.GetComponent<Target>();
-				targetComponent.Init((i + 1) * 100, i); //set the point allocation and ID of the target object
-				targetComponent.onDestroy += TargetDestroyed; //subscribe to the on Destroy Event. 
-
-				m_Targets.Add(targetComponent); //add the target to the list of targets
-            }
 			if (ClientNetworking.m_Instance.ClientID == 0) //if first user in
 			{
-				// creates new ship object and attatches local movement
-				m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
+                LoadTargets();
+                // creates new ship object and attatches local movement
+                m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
 				m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
 			}
 			else // all subsequent users
 			{
 				// send out packet saying a new user has joined
 				UserJoinedPacket p = new UserJoinedPacket(ClientNetworking.m_Instance.ClientID); 
-				string msg = p.ToJson();
-				ClientNetworking.m_Instance.TCPSendMessage(msg); // send out a packet saying a new user has joined
-
+				ClientNetworking.m_Instance.TCPSendMessage(p.ToJson()); // send out a packet saying a new user has joined
+				
 				// create the new players local ship object
                 m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
                 m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
@@ -91,6 +115,22 @@ namespace Game_Client
 		}
 		public void LoadNewUser(int NewID)
 		{
+            TargetPacket targets = new TargetPacket
+            {
+                m_x = new List<float>(),
+                m_y = new List<float>(),
+                m_scale = new List<int>(),
+            };
+            for (int i = 0; i < m_Targets.Count; i++)
+			{
+				Target t = m_Targets[i];
+
+				targets.m_x.Add(t.m_Transform.Position.X);
+				targets.m_y.Add(t.m_Transform.Position.Y);
+				targets.m_scale.Add((int)t.m_Transform.Scale.X);
+			}
+			ClientNetworking.m_Instance.TCPSendMessage(targets.ToJson());
+			// Load new player
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
             SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
             Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
@@ -106,8 +146,7 @@ namespace Game_Client
 			Rigidbody rb = m_RemoteShip.GetComponent<Rigidbody>();
 			rb.UpdatePosition(position);
 			rb.UpdateRotation(MathHelper.ToRadians(rotation));
-			//m_RemoteShip.m_Transform.Position = position;
-			//m_RemoteShip.m_Transform.Rotation = rotation;
+			
 		}
 		protected override World CreateWorld()
 		{

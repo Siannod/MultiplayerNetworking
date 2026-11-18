@@ -85,7 +85,6 @@ namespace Game_Server
 							{
 								if (user.GetID() != p.NewID)
 								{
-
 									user.Send(p);
 								}
 							}
@@ -108,6 +107,16 @@ namespace Game_Server
 								}
 							}
 							break;
+						case PacketType.TARGETS:
+                            foreach (ConnectedUser user in m_Clients.Values)
+                            {
+                                if (user.GetID() != id)
+                                {
+                                    user.Send(packet);
+                                }
+                            }
+
+                            break;
                     }
                     
                 }

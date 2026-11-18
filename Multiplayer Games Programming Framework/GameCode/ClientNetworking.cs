@@ -33,7 +33,6 @@ namespace Game_Client.GameCode
         /// only update this from the SetClientID Function
         /// </summary>
         int m_ClientID = -1;
-        int m_NextID = 0;
         public int ClientID
         {
             get { return m_ClientID; }
@@ -44,6 +43,7 @@ namespace Game_Client.GameCode
         public Action<Vector2, float, Vector2> onBulletFired;
         public Action<int> onNewUserJoined;
         public Action bulletFired;
+        public Action<List<float>, List<float>, List<int>> onReceiveTargets;
         TcpClient m_TcpClient;
         NetworkStream m_Stream;
         StreamReader m_Reader;
@@ -125,6 +125,13 @@ namespace Game_Client.GameCode
                             //bulletFired?.Invoke();
                             //
                             onBulletFired?.Invoke(new Vector2(bulletFiredPacket.m_X, bulletFiredPacket.m_Y), bulletFiredPacket.m_Rotation, new Vector2(bulletFiredPacket.m_upX, bulletFiredPacket.m_upY));
+                            break;
+                        case PacketType.TARGETS:
+                            TargetPacket targetPacket = (TargetPacket)packet;
+                            if (m_ClientID != 0)
+                            {
+                                onReceiveTargets(targetPacket.m_x, targetPacket.m_y, targetPacket.m_scale);
+                            }
                             break;
                     }
 

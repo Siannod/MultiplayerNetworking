@@ -12,7 +12,8 @@ namespace Packet_Library
 		LOGIN,
 		USERJOINED,
 		BULLETPOSITION,
-        BULLETFIRED
+        BULLETFIRED,
+		TARGETS
     }
 
 	public class Packet
@@ -110,6 +111,10 @@ namespace Packet_Library
                         return JsonSerializer.Deserialize<BulletFired>(root.GetRawText(), options);
 
                     }
+					else if (typeProperty.GetByte() == (byte)PacketType.TARGETS)
+					{
+						return JsonSerializer.Deserialize<TargetPacket>(root.GetRawText(), options);
+					}
                     // Add more types here
                 }
             }
@@ -233,4 +238,27 @@ namespace Packet_Library
             this.ID = ID;
         }
     }
+
+	public class TargetPacket : Packet
+	{
+		[JsonPropertyName("Pos - x")]
+		public List<float>? m_x;
+		[JsonPropertyName("Pos - y")]
+		public List<float>? m_y;
+		[JsonPropertyName("Scale")]
+		public List<int>? m_scale;
+		
+		public TargetPacket()
+		{
+			m_Type = PacketType.TARGETS;
+		}
+
+
+		public TargetPacket(List<float> x, List<float> y, List<int> scale)
+		{
+			m_Type = PacketType.TARGETS;
+			m_x = x; m_y = y;
+			m_scale = scale;
+		}
+	}
 }
