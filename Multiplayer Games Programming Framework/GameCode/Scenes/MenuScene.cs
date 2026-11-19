@@ -33,9 +33,7 @@ namespace Game_Client
 
 		public override void LoadContent()
 		{
-
-			
-            MyraEnvironment.Game = m_Manager.m_Game;
+			MyraEnvironment.Game = m_Manager.m_Game;
 
 			var grid = new Grid
 			{
@@ -90,10 +88,10 @@ namespace Game_Client
             PlayButton.Height = (Graphics.Viewport.Height / rows) * Grid.GetRowSpan(PlayButton);
             PlayButton.Content = PlayLabel;
             if (ClientNetworking.m_Instance.ClientID > -1)
-            {
+			{
                 PlayButton.Enabled = true;
             }
-			else 
+			else
 			{
                 PlayButton.Enabled = false;
             }
@@ -122,8 +120,6 @@ namespace Game_Client
 					Debug.WriteLine("Failed to connect");
 				}
 			};
-
-			
 		}
 
 		public override void UIDraw(float deltaTime)
