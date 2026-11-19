@@ -67,16 +67,16 @@ namespace Game_Client
             {
                 TargetGO target = GameObject.Instantiate<TargetGO>(this, new Transform(new Vector2(x[i], y[i]),
                                                                                             new Vector2(scale[i], scale[i]),
-                                                                                            0));
-
+                 0));
                 Target targetComponent = target.GetComponent<Target>();
                 targetComponent.Init((i + 1) * 100, i); //set the point allocation and ID of the target object
                 targetComponent.onDestroy += TargetDestroyed; //subscribe to the on Destroy Event. 
-
+                m_Targets.Remove(targetComponent);
+				m_Targets[i].m_GameObject.Destroy();
                 m_Targets[i] = (targetComponent); //add the target to the list of targets
             }
         }
-		
+        
 		public override void LoadContent()
 		{
 			base.LoadContent();
