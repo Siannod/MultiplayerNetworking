@@ -204,7 +204,7 @@ namespace Game_Client
 					break;
 
 				case GameModeState.ENDING:
-
+					m_Manager.LoadScene(new MenuScene(m_Manager));
 					Debug.WriteLine("Game Over");
 					break;
 				default:
