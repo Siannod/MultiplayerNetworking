@@ -60,6 +60,8 @@ namespace Game_Client
 
                 m_Targets.Add(targetComponent); //add the target to the list of targets
             }
+            Debug.Write("ID: " + ClientNetworking.m_Instance.ClientID);
+            Debug.WriteLine("  Filled targets: " + m_Targets.Count);
         }
 		public void LoadTargets(List<float> x, List<float> y, List<int> scale)
 		{
@@ -115,12 +117,15 @@ namespace Game_Client
 		}
 		public void LoadNewUser(int NewID)
 		{
+			
             TargetPacket targets = new TargetPacket
             {
                 m_x = new List<float>(),
                 m_y = new List<float>(),
                 m_scale = new List<int>(),
             };
+			Debug.WriteLine("Target count: " + m_Targets.Count);
+            Debug.WriteLine("ID: " + ClientNetworking.m_Instance.ClientID);
             for (int i = 0; i < m_Targets.Count; i++)
 			{
 				Target t = m_Targets[i];
@@ -129,6 +134,7 @@ namespace Game_Client
 				targets.m_y.Add(t.m_Transform.Position.Y);
 				targets.m_scale.Add((int)t.m_Transform.Scale.X);
 			}
+			Debug.WriteLine("Packet filled");
 			ClientNetworking.m_Instance.TCPSendMessage(targets.ToJson());
 			// Load new player
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
@@ -206,7 +212,12 @@ namespace Game_Client
 				case GameModeState.ENDING:
 
 					Debug.WriteLine("Game Over");
-					m_Manager.LoadScene(new MenuScene(m_Manager));
+
+                    ClientNetworking.m_Instance.onNewUserJoined -= LoadNewUser;
+                    ClientNetworking.m_Instance.onBulletFired -= NewBullet;
+                    ClientNetworking.m_Instance.onReceiveTargets -= LoadTargets;
+
+                    m_Manager.LoadScene(new MenuScene(m_Manager));
 					break;
 				default:
 					break;
@@ -214,12 +225,11 @@ namespace Game_Client
 		}
 		void TargetDestroyed(int id, int score)
 		{
-			Debug.WriteLine("Destroying " + id);
 			m_Score += score;
 			Target target = m_Targets.Find(x => x.m_ID == id);
 			m_Targets.Remove(target);
 			target.m_GameObject.Destroy();
-			Debug.WriteLine("count = " + m_Targets.Count);
+			
 
 			m_UI.SetScore(m_Score);
 		}
