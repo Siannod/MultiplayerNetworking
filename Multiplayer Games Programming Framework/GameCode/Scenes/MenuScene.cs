@@ -87,7 +87,14 @@ namespace Game_Client
             PlayButton.Width = (Graphics.Viewport.Width / cols) * Grid.GetColumnSpan(PlayButton);
             PlayButton.Height = (Graphics.Viewport.Height / rows) * Grid.GetRowSpan(PlayButton);
             PlayButton.Content = PlayLabel;
-            PlayButton.Enabled = false;
+            if (ClientNetworking.m_Instance.ClientID > -1)
+			{
+                PlayButton.Enabled = true;
+            }
+			else
+			{
+                PlayButton.Enabled = false;
+            }
             grid.Widgets.Add(PlayButton);
 
             PlayButton.Click += (s, a) =>
