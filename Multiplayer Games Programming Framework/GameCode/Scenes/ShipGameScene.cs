@@ -27,12 +27,13 @@ namespace Game_Client
 		
 		float m_GameTimer = 100000.0f;
         int m_Score;
-		List<GameObject> m_Bullets;
+		int m_EnemyScore;
+        List<GameObject> m_Bullets;
 
         public ShipGameScene(SceneManager manager) : base(manager)
 		{
 			m_GameModeState = GameModeState.AWAKE;
-
+			m_Score = 0; m_EnemyScore = 0;
 			m_Targets = new List<Target>();
 			m_Bullets = new List<GameObject>();
             ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
@@ -210,23 +211,34 @@ namespace Game_Client
 					break;
 
 				case GameModeState.ENDING:
-					m_Manager.LoadScene(new MenuScene(m_Manager));
 					Debug.WriteLine("Game Over");
 
                     ClientNetworking.m_Instance.onNewUserJoined -= LoadNewUser;
                     ClientNetworking.m_Instance.onBulletFired -= NewBullet;
                     ClientNetworking.m_Instance.onReceiveTargets -= LoadTargets;
-
-                    m_Manager.LoadScene(new MenuScene(m_Manager));
+					if (m_Score < m_EnemyScore) //if enemy scored higher
+					{ 
+						m_Score = m_EnemyScore; // set the enemy score to score
+						if (ClientNetworking.m_Instance.ClientID == 0)
+							m_EnemyScore = 1;
+						else
+							m_EnemyScore = 0;
+					}
+					else 
+					{
+						m_EnemyScore = ClientNetworking.m_Instance.ClientID;
+					}
+                    m_Manager.LoadScene(new EndScene(m_Manager, m_Score, m_EnemyScore));
 					break;
 				default:
 					break;
 			}
 		}
-		void TargetDestroyed(int id, int score)
+		void TargetDestroyed(int id, int score, int enemyScore)
 		{
 			m_Score += score;
-			Target target = m_Targets.Find(x => x.m_ID == id);
+			m_EnemyScore += enemyScore;
+            Target target = m_Targets.Find(x => x.m_ID == id);
 			m_Targets.Remove(target);
 			target.m_GameObject.Destroy();
 			
