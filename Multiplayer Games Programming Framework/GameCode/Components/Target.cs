@@ -30,6 +30,12 @@ namespace Game_Client.GameCode.Components
                 (sender.Body.Tag as GameObject).Destroy();
                 (other.Body.Tag as GameObject).Destroy();
             }
+            else if ((other.Body.Tag as GameObject).m_Name == "ReplicatedBullet")
+            {
+                onDestroy.Invoke(m_ID, 0);
+                (sender.Body.Tag as GameObject).Destroy();
+                (other.Body.Tag as GameObject).Destroy();
+            }
         }
     }
 }

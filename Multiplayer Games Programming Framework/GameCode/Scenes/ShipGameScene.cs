@@ -161,7 +161,7 @@ namespace Game_Client
 		{
 			Vector2 firePoint = new Vector2(pos.X, pos.Y);
             GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, rotation));
-            go.m_Name = "Bullet";
+            go.m_Name = "ReplicatedBullet";
 
             SpriteRenderer sr = go.AddComponent(new SpriteRenderer(go, "Laser"));
             sr.m_DepthLayer = 1;
