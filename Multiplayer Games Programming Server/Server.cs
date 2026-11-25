@@ -7,6 +7,7 @@ using System.Numerics;
 using System.Reflection.PortableExecutable;
 using System.Text;
 
+
 namespace Game_Server
 {
 	internal class Server
@@ -14,19 +15,22 @@ namespace Game_Server
 		TcpListener m_TcpListener;
 		int m_id;
 		ConcurrentDictionary<int, ConnectedUser> m_Clients;
+        UdpClient m_UdpListener;
 
-		public Server(string ipAddress, int port)
+        public Server(string ipAddress, int port)
 		{
 			m_Clients = new ConcurrentDictionary<int, ConnectedUser>();
 			IPAddress ip = IPAddress.Parse(ipAddress);
 			m_TcpListener = new TcpListener(ip, port);
-			m_id = 0;
+			m_UdpListener = new UdpClient(port);
+            m_id = 0;
 		}
 
 		public void Start()
 		{
 			try
 			{
+				UDPListen();
                 m_TcpListener.Start();
                 while (true)
 				{
@@ -47,6 +51,40 @@ namespace Game_Server
 				Console.WriteLine("Error: " + e.Message);
 			}
 		}
+
+		async Task UDPListen()
+		{
+			while(true)
+			{
+                UdpReceiveResult receiveResult = await m_UdpListener.ReceiveAsync();
+                byte[] receivedData = receiveResult.Buffer;
+
+                string message = Encoding.UTF8.GetString(receivedData, 0, receivedData.Length);
+				//Console.WriteLine("UDP Message Received: " + message);
+				try
+				{
+					Packet? packet = Packet.Deserialise(message);
+					switch(packet.m_Type)
+					{
+                        case PacketType.POSITION:
+                            foreach (ConnectedUser user in m_Clients.Values)
+                            {
+								PositionPacket posPack = (PositionPacket)packet;
+                                if (user.GetID() != posPack.ID)
+                                {
+                                    m_UdpListener.SendAsync(receivedData, receivedData.Length, receiveResult.RemoteEndPoint);
+
+                                }
+                            }
+                            break;
+                    }
+                }
+                catch (Exception e)
+				{
+					Console.WriteLine("Error: " + e.Message);
+                }
+            }
+        }
 
 		public void Stop()
 		{

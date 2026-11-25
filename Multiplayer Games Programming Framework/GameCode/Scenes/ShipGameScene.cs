@@ -88,35 +88,41 @@ namespace Game_Client
 
             if (ClientNetworking.m_Instance.ClientID == 0) //if first user in
 			{
-                // creates new ship object and attatches local movement
-                m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
-				m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
+				// creates new ship object and attatches local movement
+				LoadLocalPlayer();
 			}
 			else // all subsequent users
 			{
 				// send out packet saying a new user has joined
 				UserJoinedPacket p = new UserJoinedPacket(ClientNetworking.m_Instance.ClientID); 
 				ClientNetworking.m_Instance.TCPSendMessage(p.ToJson()); // send out a packet saying a new user has joined
-				
+
 				// create the new players local ship object
-                m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
-                m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
-                
+				LoadLocalPlayer();
+
 				// creates a copy of the other players ships
-				m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
-				SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
-                Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
-                rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Player"), Physics.GetCategoryByName("All"));
-
-
-                ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
+				LoadRemotePlayer();
 			}
             GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
             m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
 
 			CreateBorder();
 		}
-		public void LoadNewUser(int NewID)
+		public void LoadRemotePlayer()
+		{
+            m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
+            SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+            Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
+            rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Player"), Physics.GetCategoryByName("All"));
+            ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
+        }
+		public void LoadLocalPlayer()
+		{
+            m_Player = GameObject.Instantiate<ShipGO>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0)); //create the player object
+            m_Player.AddComponent(new LocalMovement(m_Player, 100)); //add local movement (does not contain any networking logic)
+
+        }
+        public void LoadNewUser(int NewID)
 		{
 			
             TargetPacket targets = new TargetPacket
@@ -138,11 +144,7 @@ namespace Game_Client
 			Debug.WriteLine("Packet filled");
 			ClientNetworking.m_Instance.TCPSendMessage(targets.ToJson());
 			// Load new player
-            m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
-            SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
-            Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
-            rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Player"), Physics.GetCategoryByName("All"));
-            ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
+			LoadRemotePlayer();
         }
 		protected override string SceneName()
 		{
@@ -207,25 +209,26 @@ namespace Game_Client
 						m_Player.Destroy();
 						m_GameModeState = GameModeState.ENDING;
 					}
-
 					break;
 
 				case GameModeState.ENDING:
 					Debug.WriteLine("Game Over");
-
+					// delete all events so scene will be deleted
                     ClientNetworking.m_Instance.onNewUserJoined -= LoadNewUser;
                     ClientNetworking.m_Instance.onBulletFired -= NewBullet;
                     ClientNetworking.m_Instance.onReceiveTargets -= LoadTargets;
 					if (m_Score < m_EnemyScore) //if enemy scored higher
 					{ 
 						m_Score = m_EnemyScore; // set the enemy score to score
-						if (ClientNetworking.m_Instance.ClientID == 0)
-							m_EnemyScore = 1;
-						else
+						if (ClientNetworking.m_Instance.ClientID == 0) //if first user
+							m_EnemyScore = 1; // set enemy score, now storing winning player ID
+							// to 1
+                        else // else set it to 0
 							m_EnemyScore = 0;
 					}
-					else 
+					else // if local player won
 					{
+						// set enemyscore to local ID
 						m_EnemyScore = ClientNetworking.m_Instance.ClientID;
 					}
                     m_Manager.LoadScene(new EndScene(m_Manager, m_Score, m_EnemyScore));

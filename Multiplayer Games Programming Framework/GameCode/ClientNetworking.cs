@@ -9,6 +9,7 @@ using Game_Client.Core.Utilities;
 using Game_Client.Core;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
+using System.Threading.Tasks;
 
 namespace Game_Client.GameCode
 {
@@ -45,6 +46,8 @@ namespace Game_Client.GameCode
         public Action bulletFired;
         public Action<List<float>, List<float>, List<int>> onReceiveTargets;
         TcpClient m_TcpClient;
+        UdpClient m_UdpClient;
+
         NetworkStream m_Stream;
         StreamReader m_Reader;
         StreamWriter m_Writer;
@@ -54,6 +57,8 @@ namespace Game_Client.GameCode
         ClientNetworking()
         {
             m_TcpClient = new TcpClient();
+            m_UdpClient = new UdpClient();
+
         }
 
         public bool Connect(string ip, int port)
@@ -61,6 +66,8 @@ namespace Game_Client.GameCode
             try
             {
                 m_TcpClient.Connect(ip, port);
+                m_UdpClient.Connect(ip, port);
+
                 m_Stream = m_TcpClient.GetStream();
                 m_Reader = new StreamReader(m_Stream, Encoding.UTF8);
                 m_Writer = new StreamWriter(m_Stream, Encoding.UTF8);
@@ -76,24 +83,53 @@ namespace Game_Client.GameCode
 
         public void Run()
         {
-            Thread t = new Thread(new ThreadStart(TcpProcessServerResponse));
-            t.Name = "TCP PROCESS SERVER RESPONSE";
-            t.Start();
+            Thread tTCP = new Thread(new ThreadStart(TcpProcessServerResponse));
+            tTCP.Name = "TCP PROCESS SERVER RESPONSE";
+            //Thread tUDP = new Thread(new ThreadStart(UdpProcessServerResponse));
+            //tUDP.Name = "UDP PROCESS SERVER RESPONSE";
+            tTCP.Start();
+            //tUDP.Start();
+            UdpProcessServerResponse();
         }
+        async Task UdpProcessServerResponse()
+        {
+            try
+            {
+                while(m_TcpClient.Connected)
+                {
+                    UdpReceiveResult receiveResult = await m_UdpClient.ReceiveAsync();
+                    byte[] receivedData = receiveResult.Buffer;
 
+                    string message = Encoding.UTF8.GetString(receivedData, 0, receivedData.Length);
+                    //Console.WriteLine("UDP Message Received: " + message);
+                    Packet packet = Packet.Deserialise(message);
+                    switch(packet.m_Type)
+                    {
+                        case PacketType.POSITION:
+                            PositionPacket positionPacket = (PositionPacket)packet;
+                            onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
+                            break;
+                    }
+                }
+            }
+            catch (SocketException e)
+            {
+                Console.WriteLine("Client UDP Read Method exception: " + e.Message);
+            }
+        }
+        public void UdpSendMessage(string message)
+        {
+            byte[] bytes = Encoding.UTF8.GetBytes(message);
+            m_UdpClient.Send(bytes, bytes.Length);
+        }
         private void TcpProcessServerResponse()
         {
             try
             {
-                Debug.WriteLine("Testing");
+                
                 while(m_TcpClient.Connected)
                 {
-                    
                     string message = m_Reader.ReadLine();
-                   // Debug.WriteLine(message);
-                   // Debug.WriteLine("Server said " + message);
-
-
                     Packet packet = Packet.Deserialise(message);
                     switch (packet.m_Type)
                     {
@@ -101,10 +137,10 @@ namespace Game_Client.GameCode
                             Message msg = (Message)packet;
                             msg.PrintToConsole();
                             break;
-                        case PacketType.POSITION:
-                            PositionPacket positionPacket = (PositionPacket)packet;
-                            onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
-                            break;
+                        //case PacketType.POSITION:
+                        //    PositionPacket positionPacket = (PositionPacket)packet;
+                        //   onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
+                        //    break;
                         case PacketType.LOGIN:
                             LoginPacket loginPacket = (LoginPacket)packet;
                             SetClientID(loginPacket.ID);
@@ -118,12 +154,9 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.BULLETPOSITION:
                             BulletPositionPacket bulletPacket = (BulletPositionPacket)packet;
-                            
                             break;
                         case PacketType.BULLETFIRED:
                             BulletFired bulletFiredPacket = (BulletFired)packet;
-                            //bulletFired?.Invoke();
-                            //
                             onBulletFired?.Invoke(new Vector2(bulletFiredPacket.m_X, bulletFiredPacket.m_Y), bulletFiredPacket.m_Rotation, new Vector2(bulletFiredPacket.m_upX, bulletFiredPacket.m_upY));
                             break;
                         case PacketType.TARGETS:
