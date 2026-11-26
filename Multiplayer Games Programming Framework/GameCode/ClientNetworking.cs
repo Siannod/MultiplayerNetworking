@@ -10,6 +10,7 @@ using Game_Client.Core;
 using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using System.Threading.Tasks;
+using System.Reflection.Metadata.Ecma335;
 
 namespace Game_Client.GameCode
 {
@@ -38,11 +39,16 @@ namespace Game_Client.GameCode
         {
             get { return m_ClientID; }
         }
-
+        int m_PlayingID = -1;
+        public int PlayingID
+        {
+            get { return m_PlayingID; }
+        }
         public Action<int> OnClientIDUpdate;
         public Action<Vector2, float> onRemoteShipMovement;
         public Action<Vector2, float, Vector2> onBulletFired;
         public Action<int> onNewUserJoined;
+        public Action userPlaying;
         public Action bulletFired;
         public Action<List<float>, List<float>, List<int>> onReceiveTargets;
         TcpClient m_TcpClient;
@@ -137,10 +143,6 @@ namespace Game_Client.GameCode
                             Message msg = (Message)packet;
                             msg.PrintToConsole();
                             break;
-                        //case PacketType.POSITION:
-                        //    PositionPacket positionPacket = (PositionPacket)packet;
-                        //    onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
-                        //    break;
                         case PacketType.LOGIN:
                             LoginPacket loginPacket = (LoginPacket)packet;
                             SetClientID(loginPacket.ID);
@@ -153,9 +155,6 @@ namespace Game_Client.GameCode
                                 onNewUserJoined(joinedPack.NewID);
                             }
                             break;
-                        case PacketType.BULLETPOSITION:
-                            BulletPositionPacket bulletPacket = (BulletPositionPacket)packet;
-                            break;
                         case PacketType.BULLETFIRED:
                             BulletFired bulletFiredPacket = (BulletFired)packet;
                             onBulletFired?.Invoke(new Vector2(bulletFiredPacket.m_X, bulletFiredPacket.m_Y), bulletFiredPacket.m_Rotation, new Vector2(bulletFiredPacket.m_upX, bulletFiredPacket.m_upY));
@@ -165,6 +164,14 @@ namespace Game_Client.GameCode
                             if (m_ClientID != 0)
                             {
                                 onReceiveTargets(targetPacket.m_x, targetPacket.m_y, targetPacket.m_scale);
+                            }
+                            break;
+                        case PacketType.PLAYING:
+                            PlayingPacket play = (PlayingPacket)packet;
+                            if (play.m_id == m_ClientID)
+                            {
+                                SetPlayingID(play.m_playID);
+                                //userPlaying?.Invoke();
                             }
                             break;
                     }
@@ -186,10 +193,8 @@ namespace Game_Client.GameCode
         public void Login()
         {
             SetClientID(0);
-            Message msg = new Message(m_ClientID, "I want to connect");
-            string msgJson = msg.ToJson();  
-            TCPSendMessage(msgJson);
-            UdpSendMessage(msgJson);
+
+            UdpSendMessage(new Message(m_ClientID, "Establishing Connection").ToJson());
         }
 
         /// <summary>
@@ -202,6 +207,10 @@ namespace Game_Client.GameCode
             
             OnClientIDUpdate(networkID);
             
+        }
+        public void SetPlayingID(int id)
+        {
+            m_PlayingID = id;
         }
     }
 }

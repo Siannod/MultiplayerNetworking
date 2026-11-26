@@ -15,10 +15,12 @@ namespace Game_Server
 		public UdpReceiveResult receiveResult;
         public Thread t;
 		private int m_id;
+		private int m_playingID;
 
-		public ConnectedUser(Socket socket, ParameterizedThreadStart ClientMethod, int id)
+		public ConnectedUser(Socket socket, ParameterizedThreadStart ClientMethod, int id, int playing)
 		{
 			m_id = id;
+			m_playingID = playing;
 			t = new Thread(ClientMethod);
 			this.socket = socket;
 			stream = new NetworkStream(socket, false);

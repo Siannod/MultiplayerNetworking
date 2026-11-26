@@ -11,9 +11,9 @@ namespace Packet_Library
 		POSITION,
 		LOGIN,
 		USERJOINED,
-		BULLETPOSITION,
         BULLETFIRED,
-		TARGETS
+		TARGETS,
+		PLAYING
     }
 
 	public class Packet
@@ -102,10 +102,7 @@ namespace Packet_Library
                         return JsonSerializer.Deserialize<UserJoinedPacket>(root.GetRawText(), options);
 
                     }
-					else if (typeProperty.GetByte() == (byte)PacketType.BULLETPOSITION)
-                    {
-                        return JsonSerializer.Deserialize<BulletPositionPacket>(root.GetRawText(), options);
-                    }
+					
 					else if (typeProperty.GetByte() == (byte)PacketType.BULLETFIRED)
 					{
                         return JsonSerializer.Deserialize<BulletFired>(root.GetRawText(), options);
@@ -115,6 +112,10 @@ namespace Packet_Library
 					{
 						return JsonSerializer.Deserialize<TargetPacket>(root.GetRawText(), options);
 					}
+                    else if (typeProperty.GetByte() == (byte)PacketType.PLAYING)
+                    {
+                        return JsonSerializer.Deserialize<PlayingPacket>(root.GetRawText(), options);
+                    }
                     // Add more types here
                 }
             }
@@ -186,29 +187,7 @@ namespace Packet_Library
 			NewID = joinedID;
 		}
 	}
-    public class BulletPositionPacket : Packet
-    {
-        [JsonPropertyName("Pos - x")]
-        public float m_X;
-        [JsonPropertyName("Pos - y")]
-        public float m_Y;
-
-        [JsonPropertyName("Rotation")]
-        public float m_Rotation;
-
-        public BulletPositionPacket()
-        {
-            m_Type = PacketType.BULLETPOSITION;
-        }
-
-        public BulletPositionPacket(float x, float y, float rotation)
-        {
-            m_Type = PacketType.BULLETPOSITION;
-            m_X = x;
-            m_Y = y;
-            m_Rotation = rotation;
-        }
-    }
+    
 
 	public class BulletFired : Packet
 	{
@@ -255,7 +234,6 @@ namespace Packet_Library
 			m_Type = PacketType.TARGETS;
 		}
 
-
 		public TargetPacket(List<float> x, List<float> y, List<int> scale)
 		{
 			m_Type = PacketType.TARGETS;
@@ -263,4 +241,21 @@ namespace Packet_Library
 			m_scale = scale;
 		}
 	}
+	public class PlayingPacket : Packet
+	{
+		[JsonPropertyName("ID")]
+		public int m_id;
+		[JsonPropertyName("Play ID")]
+		public int m_playID;
+
+		public PlayingPacket()
+		{
+			m_Type = PacketType.PLAYING;
+		}
+		public PlayingPacket(int id, int playID)
+		{
+            m_Type = PacketType.PLAYING;
+			m_id = id; m_playID = playID;
+        }
+    }
 }

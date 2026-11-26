@@ -14,16 +14,21 @@ namespace Game_Server
 	{
 		TcpListener m_TcpListener;
 		int m_id;
+		int m_playing;
 		ConcurrentDictionary<int, ConnectedUser> m_Clients;
+        ConcurrentDictionary<int, int> m_Game;
+
         UdpClient m_UdpListener;
 
         public Server(string ipAddress, int port)
 		{
 			m_Clients = new ConcurrentDictionary<int, ConnectedUser>();
+			m_Game = new ConcurrentDictionary<int, int>();
 			IPAddress ip = IPAddress.Parse(ipAddress);
 			m_TcpListener = new TcpListener(ip, port);
 			m_UdpListener = new UdpClient(port);
             m_id = 0;
+			m_playing = 0;
 		}
 
 		public void Start()
@@ -35,13 +40,12 @@ namespace Game_Server
                 while (true)
 				{
 					Socket socket = m_TcpListener.AcceptSocket();
-					ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_id);
+					ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_id, -1);
 
 					m_Clients.TryAdd(m_id, u);
 					m_Clients[m_id].t.Start(m_id);
 					LoginPacket log = new LoginPacket(m_id);
 					m_Clients[m_id].Send(log);
-                    
 					m_id++;
 
 				}
@@ -89,6 +93,16 @@ namespace Game_Server
                                 }
                             }
                             break;
+                        case PacketType.USERJOINED:
+                            UserJoinedPacket p = (UserJoinedPacket)packet;
+                            foreach (ConnectedUser user in m_Clients.Values)
+                            {
+                                if (user.GetID() != p.NewID)
+                                {
+                                    user.Send(p);
+                                }
+                            }
+                            break;
                     }
                 }
                 catch (Exception e)
@@ -119,16 +133,6 @@ namespace Game_Server
                             msg.PrintToConsole();
 
                             break;
-						//case PacketType.POSITION:
-						//	foreach(ConnectedUser user in m_Clients.Values)
-						//	{
-						//		if (user.GetID() != id)
-						//		{
-						//			user.Send(packet);
-									
-						//		}
-						//	}
-						//	break;
 						case PacketType.USERJOINED:
 							UserJoinedPacket p = (UserJoinedPacket)packet;
 							foreach(ConnectedUser user in m_Clients.Values)
@@ -139,15 +143,6 @@ namespace Game_Server
 								}
 							}
 							break;
-						case PacketType.BULLETPOSITION:
-                            foreach (ConnectedUser user in m_Clients.Values)
-                            {
-                                if (user.GetID() != id)
-                                {
-                                    user.Send(packet);
-                                }
-                            }
-                            break;
 						case PacketType.BULLETFIRED:
 							foreach (ConnectedUser user in m_Clients.Values)
 							{
@@ -165,8 +160,30 @@ namespace Game_Server
                                     user.Send(packet);
                                 }
                             }
-
                             break;
+						case PacketType.PLAYING:
+							PlayingPacket play = (PlayingPacket)packet;
+							if (m_Game.IsEmpty)
+							{
+								m_Game.TryAdd(play.m_id, -1);
+								m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, m_playing));
+								m_playing++;
+							}
+							else
+							{
+								for (int i = 0; i < m_Game.Count; i++)
+								{
+									if (m_Game[i] == -1)
+									{
+										m_Game[i] = play.m_id;
+                                        m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, m_playing));
+                                        m_playing++;
+
+                                    }
+                                }
+							}
+							
+							break;
                     }
                     
                 }

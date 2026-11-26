@@ -5,6 +5,7 @@ using System.Diagnostics;
 using Microsoft.Xna.Framework;
 using Game_Client.Core.Utilities;
 using Game_Client.GameCode;
+using Packet_Library;
 
 namespace Game_Client
 {
@@ -14,9 +15,13 @@ namespace Game_Client
 		public MenuScene(SceneManager manager) : base(manager)
 		{
 			manager.m_Game.IsMouseVisible = true;
+			//ClientNetworking.m_Instance.userPlaying += LoadGame;
 		}
-
-		protected override World CreateWorld()
+		public void LoadGame()
+		{
+            ClientNetworking.m_Instance.userPlaying -= LoadGame;
+        }
+        protected override World CreateWorld()
 		{
 			return null;
 		}
@@ -99,8 +104,14 @@ namespace Game_Client
 
             PlayButton.Click += (s, a) =>
 			{
-				m_Manager.LoadScene(new ShipGameScene(m_Manager));
-			};
+				ClientNetworking.m_Instance.TCPSendMessage(new PlayingPacket(ClientNetworking.m_Instance.ClientID, -1).ToJson());
+				//while (ClientNetworking.m_Instance.PlayingID == -1)
+				//{
+					
+				//}
+                m_Manager.LoadScene(new ShipGameScene(m_Manager));
+
+            };
 
 			var childPanel = new Panel();
 			Grid.SetColumn(childPanel, 0);

@@ -35,8 +35,6 @@ namespace Game_Client.GameCode.Components
                     m_FireTimer = m_FireTime;
                 }
             }
-            if (go != null && go.m_Transform != null)
-            ClientNetworking.m_Instance.TCPSendMessage(new BulletPositionPacket(go.m_Transform.Position.X, go.m_Transform.Position.Y, go.m_Transform.Rotation).ToJson());
             
         }
 

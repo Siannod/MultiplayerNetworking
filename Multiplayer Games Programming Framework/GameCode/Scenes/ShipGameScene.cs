@@ -3,6 +3,7 @@ using Game_Client.GameCode;
 using Game_Client.GameCode.Components;
 using Game_Client.GameCode.Prefabs;
 using Microsoft.Xna.Framework;
+using Myra.Graphics2D.UI;
 using nkast.Aether.Physics2D.Common;
 using nkast.Aether.Physics2D.Dynamics;
 using Packet_Library;
@@ -15,8 +16,8 @@ namespace Game_Client
 	{
 		ShipGO m_Player;
 		GameObject m_RemoteShip;
-		
 
+		int m_playerCount;
         ShipGameModeUI m_UI;
 		List<Target> m_Targets; 
 		Random m_Random = new Random();
@@ -33,7 +34,7 @@ namespace Game_Client
         public ShipGameScene(SceneManager manager) : base(manager)
 		{
 			m_GameModeState = GameModeState.AWAKE;
-			m_Score = 0; m_EnemyScore = 0;
+			m_Score = 0; m_EnemyScore = 0; m_playerCount = 0;
 			m_Targets = new List<Target>();
 			m_Bullets = new List<GameObject>();
             ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
@@ -82,19 +83,20 @@ namespace Game_Client
 		public override void LoadContent()
 		{
 			base.LoadContent();
-
+            GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
+            m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
             LoadTargets();
 
-            if (ClientNetworking.m_Instance.ClientID == 0) //if first user in
+			if (ClientNetworking.m_Instance.PlayingID == 0) //if first user in
 			{
 				// creates new ship object and attatches local movement
 				LoadLocalPlayer();
+				ClientNetworking.m_Instance.TCPSendMessage(new Message(ClientNetworking.m_Instance.ClientID, "hello").ToJson());
 			}
 			else // all subsequent users
 			{
-				// send out packet saying a new user has joined
-				UserJoinedPacket p = new UserJoinedPacket(ClientNetworking.m_Instance.ClientID); 
-				ClientNetworking.m_Instance.TCPSendMessage(p.ToJson()); // send out a packet saying a new user has joined
+				// send out packet saying a new user has joined				
+				ClientNetworking.m_Instance.UdpSendMessage(new UserJoinedPacket(ClientNetworking.m_Instance.ClientID).ToJson()); // send out a packet saying a new user has joined
 
 				// create the new players local ship object
 				LoadLocalPlayer();
@@ -102,8 +104,7 @@ namespace Game_Client
 				// creates a copy of the other players ships
 				LoadRemotePlayer();
 			}
-            GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
-            m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
+            
 
 			CreateBorder();
 		}
