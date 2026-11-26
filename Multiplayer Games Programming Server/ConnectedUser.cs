@@ -12,7 +12,8 @@ namespace Game_Server
 		StreamReader reader;
 		StreamWriter writer;
 		Socket socket;
-		public Thread t;
+		public UdpReceiveResult receiveResult;
+        public Thread t;
 		private int m_id;
 
 		public ConnectedUser(Socket socket, ParameterizedThreadStart ClientMethod, int id)
@@ -47,6 +48,8 @@ namespace Game_Server
 			writer.Flush(); // must flush anytime writer writes line
 			
 		}
+
+		
 
 		public void SendToServer()
 		{

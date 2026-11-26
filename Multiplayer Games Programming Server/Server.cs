@@ -41,6 +41,7 @@ namespace Game_Server
 					m_Clients[m_id].t.Start(m_id);
 					LoginPacket log = new LoginPacket(m_id);
 					m_Clients[m_id].Send(log);
+                    
 					m_id++;
 
 				}
@@ -60,7 +61,7 @@ namespace Game_Server
                 byte[] receivedData = receiveResult.Buffer;
 
                 string message = Encoding.UTF8.GetString(receivedData, 0, receivedData.Length);
-				//Console.WriteLine("UDP Message Received: " + message);
+				
 				try
 				{
 					Packet? packet = Packet.Deserialise(message);
@@ -70,10 +71,21 @@ namespace Game_Server
                             foreach (ConnectedUser user in m_Clients.Values)
                             {
 								PositionPacket posPack = (PositionPacket)packet;
+
                                 if (user.GetID() != posPack.ID)
                                 {
-                                    m_UdpListener.SendAsync(receivedData, receivedData.Length, receiveResult.RemoteEndPoint);
+                                    m_UdpListener.SendAsync(receivedData, receivedData.Length, user.receiveResult.RemoteEndPoint);
 
+                                }
+                            }
+                            break;
+                        case PacketType.LOGIN:
+                            LoginPacket loginPacket = (LoginPacket)packet;
+                            foreach (ConnectedUser u in m_Clients.Values)
+                            {
+                                if (u.GetID() == loginPacket.ID)
+                                {
+									u.receiveResult = receiveResult;
                                 }
                             }
                             break;
@@ -107,16 +119,16 @@ namespace Game_Server
                             msg.PrintToConsole();
 
                             break;
-						case PacketType.POSITION:
-							foreach(ConnectedUser user in m_Clients.Values)
-							{
-								if (user.GetID() != id)
-								{
-									user.Send(packet);
+						//case PacketType.POSITION:
+						//	foreach(ConnectedUser user in m_Clients.Values)
+						//	{
+						//		if (user.GetID() != id)
+						//		{
+						//			user.Send(packet);
 									
-								}
-							}
-							break;
+						//		}
+						//	}
+						//	break;
 						case PacketType.USERJOINED:
 							UserJoinedPacket p = (UserJoinedPacket)packet;
 							foreach(ConnectedUser user in m_Clients.Values)

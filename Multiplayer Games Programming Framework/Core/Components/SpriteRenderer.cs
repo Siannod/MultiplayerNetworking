@@ -34,6 +34,7 @@ namespace Game_Client
 		protected override void Draw(float deltaTime)
         {
             if (m_Render)
+                Console.WriteLine(m_Transform.Position);
                 m_SpriteBatch.Draw(m_Texture, m_Transform.Position, null, m_Color, MathHelper.ToRadians(m_Transform.Rotation), m_TextureSize / 2, m_Transform.Scale, new SpriteEffects(), m_DepthLayer);
         }
     }

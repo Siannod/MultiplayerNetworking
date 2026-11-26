@@ -61,8 +61,7 @@ namespace Game_Client
 
                 m_Targets.Add(targetComponent); //add the target to the list of targets
             }
-            Debug.Write("ID: " + ClientNetworking.m_Instance.ClientID);
-            Debug.WriteLine("  Filled targets: " + m_Targets.Count);
+        
         }
 		public void LoadTargets(List<float> x, List<float> y, List<int> scale)
 		{
@@ -111,7 +110,9 @@ namespace Game_Client
 		public void LoadRemotePlayer()
 		{
             m_RemoteShip = GameObject.Instantiate<GameObject>(this, new Transform(new Vector2(-450f, 0), new Vector2(0.5f, 0.5f), 0));
-            SpriteRenderer sr = m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+            m_RemoteShip.AddComponent(new SpriteRenderer(m_RemoteShip, "Ship"));
+			SpriteRenderer sr = m_RemoteShip.GetComponent<SpriteRenderer>();
+			
             Rigidbody rb = m_RemoteShip.AddComponent(new Rigidbody(m_RemoteShip, BodyType.Kinematic, 1, m_RemoteShip.GetComponent<SpriteRenderer>().m_TextureSize / 2));
             rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Player"), Physics.GetCategoryByName("All"));
             ClientNetworking.m_Instance.onRemoteShipMovement += MoveRemotePlayer;
@@ -131,8 +132,7 @@ namespace Game_Client
                 m_y = new List<float>(),
                 m_scale = new List<int>(),
             };
-			Debug.WriteLine("Target count: " + m_Targets.Count);
-            Debug.WriteLine("ID: " + ClientNetworking.m_Instance.ClientID);
+
             for (int i = 0; i < m_Targets.Count; i++)
 			{
 				Target t = m_Targets[i];
@@ -141,7 +141,7 @@ namespace Game_Client
 				targets.m_y.Add(t.m_Transform.Position.Y);
 				targets.m_scale.Add((int)t.m_Transform.Scale.X);
 			}
-			Debug.WriteLine("Packet filled");
+
 			ClientNetworking.m_Instance.TCPSendMessage(targets.ToJson());
 			// Load new player
 			LoadRemotePlayer();
@@ -152,11 +152,12 @@ namespace Game_Client
 		}
 		public void MoveRemotePlayer(Vector2 position, float rotation)
 		{
-			Rigidbody rb = m_RemoteShip.GetComponent<Rigidbody>();
-			rb.UpdatePosition(position);
-			rb.UpdateRotation(MathHelper.ToRadians(rotation));
+            Debug.WriteLine("ID; " + ClientNetworking.m_Instance.ClientID + " " + position.X + ", " + position.Y);
 			
-		}
+            //Rigidbody rb = m_RemoteShip.GetComponent<Rigidbody>();
+            m_RemoteShip.GetComponent<Rigidbody>().UpdatePosition(position);
+            m_RemoteShip.GetComponent<Rigidbody>().UpdateRotation(MathHelper.ToRadians(rotation));
+        }
 		protected override World CreateWorld()
 		{
 			return new World(Vector2.Zero); // no gravity
@@ -187,9 +188,8 @@ namespace Game_Client
         public override void Update(float deltaTime)
 		{
 			base.Update(deltaTime);
-
-
-            m_GameTimer -= deltaTime;
+            
+			m_GameTimer -= deltaTime;
 
 			switch (m_GameModeState)
 			{

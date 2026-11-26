@@ -85,10 +85,9 @@ namespace Game_Client.GameCode
         {
             Thread tTCP = new Thread(new ThreadStart(TcpProcessServerResponse));
             tTCP.Name = "TCP PROCESS SERVER RESPONSE";
-            //Thread tUDP = new Thread(new ThreadStart(UdpProcessServerResponse));
-            //tUDP.Name = "UDP PROCESS SERVER RESPONSE";
+            
             tTCP.Start();
-            //tUDP.Start();
+            
             UdpProcessServerResponse();
         }
         async Task UdpProcessServerResponse()
@@ -107,7 +106,8 @@ namespace Game_Client.GameCode
                     {
                         case PacketType.POSITION:
                             PositionPacket positionPacket = (PositionPacket)packet;
-                            onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
+                            if(positionPacket.ID != m_ClientID)
+                                onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
                             break;
                     }
                 }
@@ -139,11 +139,12 @@ namespace Game_Client.GameCode
                             break;
                         //case PacketType.POSITION:
                         //    PositionPacket positionPacket = (PositionPacket)packet;
-                        //   onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
+                        //    onRemoteShipMovement?.Invoke(new Vector2(positionPacket.m_X, positionPacket.m_Y), positionPacket.m_Rotation);
                         //    break;
                         case PacketType.LOGIN:
                             LoginPacket loginPacket = (LoginPacket)packet;
                             SetClientID(loginPacket.ID);
+                            UdpSendMessage(loginPacket.ToJson());
                             break;
                         case PacketType.USERJOINED:
                             UserJoinedPacket joinedPack = (UserJoinedPacket)packet;
@@ -188,6 +189,7 @@ namespace Game_Client.GameCode
             Message msg = new Message(m_ClientID, "I want to connect");
             string msgJson = msg.ToJson();  
             TCPSendMessage(msgJson);
+            UdpSendMessage(msgJson);
         }
 
         /// <summary>
