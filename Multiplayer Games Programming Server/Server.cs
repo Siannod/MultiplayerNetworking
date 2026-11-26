@@ -171,16 +171,16 @@ namespace Game_Server
 							}
 							else
 							{
-								for (int i = 0; i < m_Game.Count; i++)
+								foreach(int i in m_Game.Keys)
 								{
 									if (m_Game[i] == -1)
 									{
 										m_Game[i] = play.m_id;
-                                        m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, m_playing));
-                                        m_playing++;
+										m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i));
+										break;
+									}
+								}
 
-                                    }
-                                }
 							}
 							
 							break;
