@@ -176,7 +176,8 @@ namespace Game_Server
 									if (m_Game[i] == -1)
 									{
 										m_Game[i] = play.m_id;
-										m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i));
+										m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, m_playing));
+										m_playing++;
 										break;
 									}
 								}
