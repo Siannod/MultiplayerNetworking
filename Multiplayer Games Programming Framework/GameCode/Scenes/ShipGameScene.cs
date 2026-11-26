@@ -96,7 +96,7 @@ namespace Game_Client
 			else // all subsequent users
 			{
 				// send out packet saying a new user has joined				
-				ClientNetworking.m_Instance.UdpSendMessage(new UserJoinedPacket(ClientNetworking.m_Instance.ClientID).ToJson()); // send out a packet saying a new user has joined
+				ClientNetworking.m_Instance.TCPSendMessage(new UserJoinedPacket(ClientNetworking.m_Instance.ClientID).ToJson()); // send out a packet saying a new user has joined
 
 				// create the new players local ship object
 				LoadLocalPlayer();
@@ -132,6 +132,7 @@ namespace Game_Client
                 m_x = new List<float>(),
                 m_y = new List<float>(),
                 m_scale = new List<int>(),
+                m_id = ClientNetworking.m_Instance.ClientID
             };
 
             for (int i = 0; i < m_Targets.Count; i++)

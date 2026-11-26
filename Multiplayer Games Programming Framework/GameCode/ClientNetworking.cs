@@ -161,7 +161,7 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.TARGETS:
                             TargetPacket targetPacket = (TargetPacket)packet;
-                            if (m_ClientID != 0)
+                            if (m_ClientID != targetPacket.m_id)
                             {
                                 onReceiveTargets(targetPacket.m_x, targetPacket.m_y, targetPacket.m_scale);
                             }
