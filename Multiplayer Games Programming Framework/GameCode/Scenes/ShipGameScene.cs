@@ -169,10 +169,12 @@ namespace Game_Client
         {
 			return new Camera(Vector2.Zero);
         }
-		protected void NewBullet(Vector2 pos, float rotation, Vector2 up)
+		protected void NewBullet()
 		{
-			Vector2 firePoint = new Vector2(pos.X, pos.Y);
-            GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, rotation));
+            Vector2 firePoint = m_RemoteShip.m_Transform.Position + (-m_RemoteShip.m_Transform.Up * m_RemoteShip.GetComponent<SpriteRenderer>().m_ScaledSize);
+			
+            
+            GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, m_RemoteShip.m_Transform.Rotation));
             go.m_Name = "ReplicatedBullet";
 
             SpriteRenderer sr = go.AddComponent(new SpriteRenderer(go, "Laser"));
@@ -182,7 +184,7 @@ namespace Game_Client
             Rigidbody rb = go.AddComponent(new Rigidbody(go, BodyType.Dynamic, 1, sr.m_TextureSize / 2));
             rb.m_Body.IgnoreGravity = true;
             rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Projectile"), Physics.GetCategoryByName("All"));
-            rb.m_Body.LinearVelocity = up * 20;
+            rb.m_Body.LinearVelocity = -m_RemoteShip.m_Transform.Up * 20;
             DestoryInTime DiT = go.AddComponent(new DestoryInTime(go, 1.0f));
 
         }

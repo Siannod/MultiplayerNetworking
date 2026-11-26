@@ -46,10 +46,10 @@ namespace Game_Client.GameCode
         }
         public Action<int> OnClientIDUpdate;
         public Action<Vector2, float> onRemoteShipMovement;
-        public Action<Vector2, float, Vector2> onBulletFired;
+        public Action onBulletFired;
         public Action<int> onNewUserJoined;
         public Action userPlaying;
-        public Action bulletFired;
+        
         public Action<List<float>, List<float>, List<int>> onReceiveTargets;
         TcpClient m_TcpClient;
         UdpClient m_UdpClient;
@@ -157,7 +157,7 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.BULLETFIRED:
                             BulletFired bulletFiredPacket = (BulletFired)packet;
-                            onBulletFired?.Invoke(new Vector2(bulletFiredPacket.m_X, bulletFiredPacket.m_Y), bulletFiredPacket.m_Rotation, new Vector2(bulletFiredPacket.m_upX, bulletFiredPacket.m_upY));
+                            onBulletFired?.Invoke();
                             break;
                         case PacketType.TARGETS:
                             TargetPacket targetPacket = (TargetPacket)packet;
