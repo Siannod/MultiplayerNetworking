@@ -157,7 +157,16 @@ namespace Game_Server
 									user.Send(packet);
 								}
 							}*/
-							CheckUsers(packet, id);
+							BulletFired bullet = (BulletFired)packet;
+							foreach (int i in m_Clients.Keys)
+							{
+								if (bullet.OpponentID == i)
+								{
+									m_Clients[i].Send(bullet);
+								}
+								
+
+							}
 							break;
 						case PacketType.TARGETS:
                             /*foreach (ConnectedUser user in m_Clients.Values)

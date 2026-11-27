@@ -195,15 +195,17 @@ namespace Packet_Library
 	{
 		[JsonPropertyName("ID")]
 		public int ID;
-
+        [JsonPropertyName("OpponentID")]
+        public int OpponentID;
         public BulletFired()
         {
             m_Type = PacketType.BULLETFIRED;
         }
-		public BulletFired(int ID)
+		public BulletFired(int ID, int oppID)
         {
             m_Type = PacketType.BULLETFIRED;
-            this.ID = ID;
+			this.ID = ID;
+			OpponentID = oppID;
         }
     }
 

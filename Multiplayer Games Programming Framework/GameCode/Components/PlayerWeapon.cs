@@ -54,7 +54,7 @@ namespace Game_Client.GameCode.Components
             rb.m_Body.LinearVelocity = -m_Transform.Up * m_BulletSpeed;
             // send message saying a new bullet fired
             if (ClientNetworking.m_Instance.m_OpponentID != -1)
-                ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(ClientNetworking.m_Instance.ClientID).ToJson());
+                ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(ClientNetworking.m_Instance.ClientID, ClientNetworking.m_Instance.m_OpponentID).ToJson());
 
             DestoryInTime DiT = go.AddComponent(new DestoryInTime(go, 1.0f));
 
