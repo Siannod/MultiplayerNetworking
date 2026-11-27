@@ -161,6 +161,7 @@ namespace Game_Server
                         break;
 						case PacketType.PLAYING:
 							PlayingPacket play = (PlayingPacket)packet;
+							bool joinedGame = false;
                             foreach (int i in m_Game.Keys)
                             {
                                 if (m_Game[i] == -1) // if opponent in lobby without opponent
@@ -168,10 +169,12 @@ namespace Game_Server
                                     m_Game[i] = play.m_id; // set your id into game
                                     m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); // 
                                     m_Clients[i].Send(new PlayingPacket(play.m_id, i));
-                                    break;
+									joinedGame = true;
+									break;
                                 }
                             }
-                            m_Game.TryAdd(play.m_id, -1);
+							if(!joinedGame)
+								m_Game.TryAdd(play.m_id, -1);
 						break;
                     }
                     

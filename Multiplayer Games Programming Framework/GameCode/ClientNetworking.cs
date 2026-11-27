@@ -148,7 +148,7 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.USERJOINED:
                             UserJoinedPacket joinedPack = (UserJoinedPacket)packet;
-                            if (joinedPack.NewPlayersID != m_ClientID)
+                            if (joinedPack.NewPlayersID == m_OpponentID)
                             {
                                 onNewUserJoined(joinedPack.NewPlayersID);
                             }
@@ -159,7 +159,7 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.TARGETS:
                             TargetPacket targetPacket = (TargetPacket)packet;
-                            if (m_ClientID != targetPacket.m_id)
+                            if (m_OpponentID == targetPacket.m_id)
                             {
                                 onReceiveTargets(targetPacket.m_x, targetPacket.m_y, targetPacket.m_scale);
                             }
