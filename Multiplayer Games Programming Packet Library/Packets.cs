@@ -140,18 +140,20 @@ namespace Packet_Library
 		public float m_Rotation;
 		[JsonPropertyName("ID")]
 		public int ID;
+        [JsonPropertyName("OpponentID")]
+        public int OpponentID;
         public PositionPacket()
 		{
 			m_Type = PacketType.POSITION;
 		}
 
-		public PositionPacket(float x, float y, float rotation, int id)
+		public PositionPacket(float x, float y, float rotation, int id, int oppID)
 		{
 			m_Type = PacketType.POSITION;
 			m_X = x;
 			m_Y = y;
 			m_Rotation = rotation;
-			ID = id;
+			ID = id; OpponentID = oppID;
 		}
 	}
 

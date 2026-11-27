@@ -72,13 +72,15 @@ namespace Game_Server
 					switch(packet.m_Type)
 					{
                         case PacketType.POSITION:
-                            foreach (ConnectedUser user in m_Clients.Values)
-                            {
-								PositionPacket posPack = (PositionPacket)packet;
+                            PositionPacket posPack = (PositionPacket)packet;
 
-                                if (user.GetID() != posPack.ID)
-                                {
-                                    m_UdpListener.SendAsync(receivedData, receivedData.Length, user.receiveResult.RemoteEndPoint);
+    
+
+							foreach (int i in m_Clients.Keys)
+							{
+								if (posPack.OpponentID == i)
+								{
+                                    m_UdpListener.SendAsync(receivedData, receivedData.Length, m_Clients[i].receiveResult.RemoteEndPoint);
 
                                 }
                             }
@@ -107,11 +109,7 @@ namespace Game_Server
 		{
 			m_TcpListener.Stop();
 		}
-		private void CheckUsers(Packet packet, int id)
-		{
-            
-            
-        }
+		
 		private void ClientMethod(object objid)
 		{
 			string? message;
@@ -129,16 +127,6 @@ namespace Game_Server
 
                             break;
 						case PacketType.USERJOINED:
-                            /*
-							UserJoinedPacket p = (UserJoinedPacket)packet;
-							foreach(ConnectedUser user in m_Clients.Values)
-							{
-								if (user.GetID() != p.NewID)
-								{
-									user.Send(p);
-								}
-							}
-							*/
                             UserJoinedPacket p = (UserJoinedPacket)packet;
                             foreach (int i in m_Clients.Keys)
                             {
@@ -150,13 +138,6 @@ namespace Game_Server
                             }
                             break;
 						case PacketType.BULLETFIRED:
-							/*foreach (ConnectedUser user in m_Clients.Values)
-							{
-								if (user.GetID() != id)
-								{
-									user.Send(packet);
-								}
-							}*/
 							BulletFired bullet = (BulletFired)packet;
 							foreach (int i in m_Clients.Keys)
 							{
@@ -169,13 +150,6 @@ namespace Game_Server
 							}
 							break;
 						case PacketType.TARGETS:
-							/*foreach (ConnectedUser user in m_Clients.Values)
-                            {
-                                if (user.GetID() != id)
-                                {
-                                    user.Send(packet);
-                                }
-                            }*/
 							TargetPacket target = (TargetPacket)packet;
 							foreach (int i in m_Clients.Keys)
 							{
@@ -187,32 +161,17 @@ namespace Game_Server
                         break;
 						case PacketType.PLAYING:
 							PlayingPacket play = (PlayingPacket)packet;
-							bool joinedGame = false;
-							if (m_Game.IsEmpty) // if no games currently running
-							{
-								m_Game.TryAdd(play.m_id, -1); // create "lobby" with your id and -1
-							}
-							else
-							{
-								foreach(int i in m_Game.Keys)
-								{
-									if (m_Game[i] == -1) // if opponent in lobby without opponent
-									{
-										m_Game[i] = play.m_id; // set your id into game
-										m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); // 
-										m_Clients[i].Send(new PlayingPacket(play.m_id, i));
-                                    }
-								}
-							}
-
-
-							/*
-								if (!joinedGame)
-								{
-									m_Game.TryAdd(play.m_id, -1);
-									m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, m_playing));
-									m_playing++;
-								}*/
+                            foreach (int i in m_Game.Keys)
+                            {
+                                if (m_Game[i] == -1) // if opponent in lobby without opponent
+                                {
+                                    m_Game[i] = play.m_id; // set your id into game
+                                    m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); // 
+                                    m_Clients[i].Send(new PlayingPacket(play.m_id, i));
+                                    break;
+                                }
+                            }
+                            m_Game.TryAdd(play.m_id, -1);
 						break;
                     }
                     

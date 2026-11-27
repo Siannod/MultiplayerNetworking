@@ -43,7 +43,7 @@ namespace Game_Client
 
                 m_Rigidbody.UpdateRotation(-MathF.Atan2(direction.X, direction.Y));
             }
-            ClientNetworking.m_Instance.UdpSendMessage(new PositionPacket(m_Transform.Position.X, m_Transform.Position.Y, m_Transform.Rotation, ClientNetworking.m_Instance.ClientID).ToJson());
+            ClientNetworking.m_Instance.UdpSendMessage(new PositionPacket(m_Transform.Position.X, m_Transform.Position.Y, m_Transform.Rotation, ClientNetworking.m_Instance.ClientID, ClientNetworking.m_Instance.m_OpponentID).ToJson());
 		}
 	} 
 }

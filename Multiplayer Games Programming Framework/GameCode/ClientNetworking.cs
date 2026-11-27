@@ -41,11 +41,7 @@ namespace Game_Client.GameCode
         {
             get { return m_ClientID; }
         }
-        int m_PlayingID = -1;
-        public int PlayingID
-        {
-            get { return m_PlayingID; }
-        }
+
         public Action<int> OnClientIDUpdate;
         public Action<Vector2, float> onRemoteShipMovement;
         public Action onBulletFired;
@@ -213,9 +209,6 @@ namespace Game_Client.GameCode
             OnClientIDUpdate(networkID);
             
         }
-        public void SetPlayingID(int id)
-        {
-            m_PlayingID = id;
-        }
+
     }
 }
