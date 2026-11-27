@@ -133,7 +133,8 @@ namespace Game_Client
                 m_x = new List<float>(),
                 m_y = new List<float>(),
                 m_scale = new List<int>(),
-                m_id = ClientNetworking.m_Instance.ClientID
+                m_id = ClientNetworking.m_Instance.ClientID,
+				OpponentID = ClientNetworking.m_Instance.m_OpponentID
             };
 
             for (int i = 0; i < m_Targets.Count; i++)

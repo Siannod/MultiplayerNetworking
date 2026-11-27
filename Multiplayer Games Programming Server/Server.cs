@@ -169,14 +169,21 @@ namespace Game_Server
 							}
 							break;
 						case PacketType.TARGETS:
-                            /*foreach (ConnectedUser user in m_Clients.Values)
+							/*foreach (ConnectedUser user in m_Clients.Values)
                             {
                                 if (user.GetID() != id)
                                 {
                                     user.Send(packet);
                                 }
                             }*/
-							CheckUsers(packet, id);
+							TargetPacket target = (TargetPacket)packet;
+							foreach (int i in m_Clients.Keys)
+							{
+								if (target.OpponentID == i)
+								{
+									m_Clients[i].Send(target);
+								}
+							}
                         break;
 						case PacketType.PLAYING:
 							PlayingPacket play = (PlayingPacket)packet;

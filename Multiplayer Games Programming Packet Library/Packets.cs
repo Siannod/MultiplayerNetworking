@@ -219,17 +219,19 @@ namespace Packet_Library
 		public List<int>? m_scale;
 		[JsonPropertyName("ID")]
 		public int m_id;
+        [JsonPropertyName("OpponentID")]
+        public int OpponentID;
         public TargetPacket()
 		{
 			m_Type = PacketType.TARGETS;
 		}
 
-		public TargetPacket(List<float> x, List<float> y, List<int> scale, int id)
+		public TargetPacket(List<float> x, List<float> y, List<int> scale, int id, int oppId)
 		{
 			m_Type = PacketType.TARGETS;
 			m_x = x; m_y = y;
 			m_scale = scale;
-			m_id = id;
+			m_id = id; OpponentID = oppId;
 		}
 	}
 	public class PlayingPacket : Packet
