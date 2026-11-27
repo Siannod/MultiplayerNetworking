@@ -53,7 +53,8 @@ namespace Game_Client.GameCode.Components
             rb.CreateRectangle(sr.m_TextureSize.X, sr.m_TextureSize.Y, 0.0f, 1.0f, false, Vector2.Zero, Physics.GetCategoryByName("Projectile"), Physics.GetCategoryByName("All"));
             rb.m_Body.LinearVelocity = -m_Transform.Up * m_BulletSpeed;
             // send message saying a new bullet fired
-            ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(ClientNetworking.m_Instance.ClientID).ToJson());
+            if (ClientNetworking.m_Instance.m_OpponentID != -1)
+                ClientNetworking.m_Instance.TCPSendMessage(new BulletFired(ClientNetworking.m_Instance.ClientID).ToJson());
 
             DestoryInTime DiT = go.AddComponent(new DestoryInTime(go, 1.0f));
 

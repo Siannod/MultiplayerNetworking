@@ -87,7 +87,8 @@ namespace Game_Client
             m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
             LoadTargets();
 
-			if (ClientNetworking.m_Instance.PlayingID == 0) //if first user in
+			//if (ClientNetworking.m_Instance.PlayingID == 0) //if first user in
+			if (ClientNetworking.m_Instance.m_OpponentID == -1)
 			{
 				// creates new ship object and attatches local movement
 				LoadLocalPlayer();
@@ -96,7 +97,7 @@ namespace Game_Client
 			else // all subsequent users
 			{
 				// send out packet saying a new user has joined				
-				ClientNetworking.m_Instance.TCPSendMessage(new UserJoinedPacket(ClientNetworking.m_Instance.ClientID).ToJson()); // send out a packet saying a new user has joined
+				ClientNetworking.m_Instance.TCPSendMessage(new UserJoinedPacket(ClientNetworking.m_Instance.ClientID, ClientNetworking.m_Instance.m_OpponentID).ToJson()); // send out a packet saying a new user has joined
 
 				// create the new players local ship object
 				LoadLocalPlayer();
@@ -193,7 +194,6 @@ namespace Game_Client
 		{
 			base.Update(deltaTime);
             
-			m_GameTimer -= deltaTime;
 
 			switch (m_GameModeState)
 			{
@@ -202,12 +202,16 @@ namespace Game_Client
 					break;
 
 				case GameModeState.STARTING:
+					
+					
 					m_GameModeState = GameModeState.PLAYING;
 					break;
 
 				case GameModeState.PLAYING:
+					
+                    m_GameTimer -= deltaTime;
 
-					m_UI.SetTime(m_GameTimer);
+                    m_UI.SetTime(m_GameTimer);
 					if(m_Targets.Count == 0 || m_GameTimer <= 0.0f)
 					{
 						m_Player.Destroy();

@@ -35,6 +35,8 @@ namespace Game_Client.GameCode
         /// only update this from the SetClientID Function
         /// </summary>
         int m_ClientID = -1;
+        public int m_OpponentID = -1;
+        
         public int ClientID
         {
             get { return m_ClientID; }
@@ -150,9 +152,9 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.USERJOINED:
                             UserJoinedPacket joinedPack = (UserJoinedPacket)packet;
-                            if (joinedPack.NewID != m_ClientID)
+                            if (joinedPack.NewPlayersID != m_ClientID)
                             {
-                                onNewUserJoined(joinedPack.NewID);
+                                onNewUserJoined(joinedPack.NewPlayersID);
                             }
                             break;
                         case PacketType.BULLETFIRED:
@@ -168,10 +170,13 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.PLAYING:
                             PlayingPacket play = (PlayingPacket)packet;
-                            if (play.m_id == m_ClientID)
+                            if (play.m_id == ClientID) // if second player to join
                             {
-                                SetPlayingID(play.m_playID);
-                                //userPlaying?.Invoke();
+                                m_OpponentID = play.m_playID;
+                            }
+                            else if (play.m_playID == ClientID) // if person in lobby
+                            {
+                                m_OpponentID = play.m_id;
                             }
                             break;
                     }

@@ -174,17 +174,19 @@ namespace Packet_Library
 
 	public class UserJoinedPacket : Packet
 	{
-		[JsonPropertyName("NewID")]
-		public int NewID;
-
-		public UserJoinedPacket()
+		[JsonPropertyName("NewPlayersID")]
+		public int NewPlayersID;
+		[JsonPropertyName("OpponentID")]
+		public int OpponentID;
+        public UserJoinedPacket()
 		{
 			m_Type = PacketType.USERJOINED;
 		}
-		public UserJoinedPacket(int joinedID)
+		public UserJoinedPacket(int joinedID, int oppID)
 		{
 			m_Type= PacketType.USERJOINED;
-			NewID = joinedID;
+            NewPlayersID = joinedID;
+			OpponentID = oppID;
 		}
 	}
     
