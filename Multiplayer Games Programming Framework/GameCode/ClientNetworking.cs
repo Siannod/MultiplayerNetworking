@@ -47,6 +47,7 @@ namespace Game_Client.GameCode
         public Action onBulletFired;
         public Action<int> onNewUserJoined;
         public Action onPlayerLeave;
+        public Action LoadWaitingScene;
         public Action LoadGameScene;
         
         public Action<List<float>, List<float>, List<int>> onReceiveTargets;
@@ -176,15 +177,19 @@ namespace Game_Client.GameCode
                             if (play.m_id == ClientID) // if client is joining game
                             {
                                 m_OpponentID = play.m_OppID;
-                                LoadGameScene?.Invoke();
+                                LoadWaitingScene?.Invoke();
 
                             }
                             else if (play.m_OppID == ClientID) // if client being joined
                             {
                                 m_OpponentID = play.m_id;
-                                LoadGameScene?.Invoke();
-
+                                LoadWaitingScene?.Invoke();
                             }
+                            break;
+                        case PacketType.GAMEREADY:
+                            GameReadyPacket game = (GameReadyPacket)packet;
+                            if (ClientID == game.m_ClientID || ClientID == game.m_OpponentID)
+                                LoadGameScene?.Invoke();
                             break;
                     }
 

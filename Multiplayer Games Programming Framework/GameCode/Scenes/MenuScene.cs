@@ -16,14 +16,15 @@ namespace Game_Client
 		public MenuScene(SceneManager manager) : base(manager)
 		{
 			manager.m_Game.IsMouseVisible = true;
-            ClientNetworking.m_Instance.LoadGameScene += LoadGame;
+            ClientNetworking.m_Instance.LoadWaitingScene += LoadWaiting;
 
         }
 
-        public void LoadGame()
+        public void LoadWaiting()
 		{
-            ClientNetworking.m_Instance.LoadGameScene -= LoadGame;
-            m_Manager.LoadScene(new ShipGameScene(m_Manager));
+            ClientNetworking.m_Instance.LoadWaitingScene -= LoadWaiting;
+            m_Manager.LoadScene(new WaitingScene(m_Manager));
+
         }
         protected override World CreateWorld()
 		{
@@ -108,9 +109,9 @@ namespace Game_Client
 
             PlayButton.Click += (s, a) =>
 			{
-				//ClientNetworking.m_Instance.TCPSendMessage(new PlayingPacket(ClientNetworking.m_Instance.ClientID, -1).ToJson());
+				
                 ClientNetworking.m_Instance.UdpSendMessage(new PlayingPacket(ClientNetworking.m_Instance.ClientID, -1).ToJson());
-                //m_Manager.LoadScene(new WaitingScene(m_Manager));
+                
 
             };
 

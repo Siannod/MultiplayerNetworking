@@ -26,10 +26,11 @@ namespace Game_Client
 		GameModeState m_GameModeState;
 
 		public Action<int> test;
-		
-		float m_GameTimer = 100000.0f;
+		static float m_GameTimerStart = 100000.0f;
+        float m_GameTimerCurrent = m_GameTimerStart;
         int m_Score;
 		int m_EnemyScore;
+		bool m_Loaded = false;
         List<GameObject> m_Bullets;
 
         public ShipGameScene(SceneManager manager) : base(manager)
@@ -41,8 +42,14 @@ namespace Game_Client
             ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;
 			ClientNetworking.m_Instance.onBulletFired += NewBullet;
 			ClientNetworking.m_Instance.onReceiveTargets += LoadTargets;
+			ClientNetworking.m_Instance.LoadGameScene += SetTimer;
         }
 
+		public void SetTimer()
+		{
+			ClientNetworking.m_Instance.LoadGameScene -= SetTimer;
+            m_GameTimerCurrent = m_GameTimerStart;
+		}
 		
 		public void LoadTargets()
 		{
@@ -83,17 +90,19 @@ namespace Game_Client
         
 		public override void LoadContent()
 		{
+			if (m_Loaded)
+				return;
 			base.LoadContent();
             GameObject canvas = GameObject.Instantiate<GameObject>(this, new Transform());
             m_UI = canvas.AddComponent(new ShipGameModeUI(canvas));
             LoadTargets();
 
-			//if (ClientNetworking.m_Instance.PlayingID == 0) //if first user in
+			//if first user in
 			if (ClientNetworking.m_Instance.m_OpponentID == -1)
 			{
 				// creates new ship object and attatches local movement
 				LoadLocalPlayer();
-				ClientNetworking.m_Instance.TCPSendMessage(new Message(ClientNetworking.m_Instance.ClientID, "hello").ToJson());
+				m_Loaded = true;
 			}
 			else // all subsequent users
 			{
@@ -105,10 +114,13 @@ namespace Game_Client
 
 				// creates a copy of the other players ships
 				LoadRemotePlayer();
-			}
-            
+				// sends packet saying game loaded players can join
+                ClientNetworking.m_Instance.TCPSendMessage(new GameReadyPacket(ClientNetworking.m_Instance.ClientID, ClientNetworking.m_Instance.m_OpponentID).ToJson());
+				m_Loaded = true;
+            }
 
-			CreateBorder();
+
+            CreateBorder();
 		}
 		public void LoadRemotePlayer()
 		{
@@ -211,10 +223,10 @@ namespace Game_Client
 
 				case GameModeState.PLAYING:
 					
-                    m_GameTimer -= deltaTime;
+                    m_GameTimerCurrent -= deltaTime;
 
-                    m_UI.SetTime(m_GameTimer);
-					if(m_Targets.Count == 0 || m_GameTimer <= 0.0f)
+                    m_UI.SetTime(m_GameTimerCurrent);
+					if(m_Targets.Count == 0 || m_GameTimerCurrent <= 0.0f)
 					{
 						if (m_Player == null)
 						{

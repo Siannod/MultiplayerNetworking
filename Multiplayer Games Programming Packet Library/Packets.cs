@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.ComponentModel;
+using System.Net;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -14,7 +15,8 @@ namespace Packet_Library
         BULLETFIRED,
 		TARGETS,
 		PLAYING,
-		LEAVEGAME
+		LEAVEGAME,
+		GAMEREADY
     }
 
 	public class Packet
@@ -74,6 +76,25 @@ namespace Packet_Library
 		}
 	}
 
+	public class GameReadyPacket : Packet
+	{
+        [JsonPropertyName("Client ID")]
+        public int m_ClientID { get; set; }
+        [JsonPropertyName("Opponent ID")]
+        public int m_OpponentID { get; set; }
+
+		public GameReadyPacket()
+		{
+			m_Type = PacketType.GAMEREADY;
+		}
+		public GameReadyPacket(int clientID, int oppID)
+		{
+			m_ClientID = clientID;
+			m_OpponentID = oppID;
+			m_Type = PacketType.GAMEREADY;
+		}
+    }
+
     class PacketConverter : JsonConverter<Packet>
     {
         public override Packet? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
@@ -120,6 +141,10 @@ namespace Packet_Library
                     else if (typeProperty.GetByte() == (byte)PacketType.LEAVEGAME)
                     {
                         return JsonSerializer.Deserialize<LeaveGamePacket>(root.GetRawText(), options);
+                    }
+                    else if (typeProperty.GetByte() == (byte)PacketType.GAMEREADY)
+                    {
+                        return JsonSerializer.Deserialize<GameReadyPacket>(root.GetRawText(), options);
                     }
                     // Add more types here
                 }

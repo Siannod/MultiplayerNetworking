@@ -215,6 +215,17 @@ namespace Game_Server
 							}
 							
 							break;
+						case PacketType.GAMEREADY:
+							GameReadyPacket game = (GameReadyPacket)packet;
+							foreach (int i in m_Clients.Keys)
+							{
+								if (i == game.m_ClientID || i == game.m_OpponentID)
+								{
+									m_Clients[i].Send(game);
+								}
+							}
+							
+							break;
                     }
                     
                 }
