@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using Game_Client.Core.Utilities;
 using Game_Client.GameCode;
 using Packet_Library;
+using Game_Client.GameCode.Scenes;
 
 namespace Game_Client
 {
@@ -15,11 +16,14 @@ namespace Game_Client
 		public MenuScene(SceneManager manager) : base(manager)
 		{
 			manager.m_Game.IsMouseVisible = true;
-			//ClientNetworking.m_Instance.userPlaying += LoadGame;
-		}
-		public void LoadGame()
+            ClientNetworking.m_Instance.LoadGameScene += LoadGame;
+
+        }
+
+        public void LoadGame()
 		{
-            ClientNetworking.m_Instance.userPlaying -= LoadGame;
+            ClientNetworking.m_Instance.LoadGameScene -= LoadGame;
+            m_Manager.LoadScene(new ShipGameScene(m_Manager));
         }
         protected override World CreateWorld()
 		{
@@ -104,12 +108,9 @@ namespace Game_Client
 
             PlayButton.Click += (s, a) =>
 			{
-				ClientNetworking.m_Instance.TCPSendMessage(new PlayingPacket(ClientNetworking.m_Instance.ClientID, -1).ToJson());
-				//while (ClientNetworking.m_Instance.PlayingID == -1)
-				//{
-					
-				//}
-                m_Manager.LoadScene(new ShipGameScene(m_Manager));
+				//ClientNetworking.m_Instance.TCPSendMessage(new PlayingPacket(ClientNetworking.m_Instance.ClientID, -1).ToJson());
+                ClientNetworking.m_Instance.UdpSendMessage(new PlayingPacket(ClientNetworking.m_Instance.ClientID, -1).ToJson());
+                //m_Manager.LoadScene(new WaitingScene(m_Manager));
 
             };
 

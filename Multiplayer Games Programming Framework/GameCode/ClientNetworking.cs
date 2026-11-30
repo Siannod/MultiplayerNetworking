@@ -46,8 +46,8 @@ namespace Game_Client.GameCode
         public Action<Vector2, float> onRemoteShipMovement;
         public Action onBulletFired;
         public Action<int> onNewUserJoined;
-        public Action userPlaying;
         public Action onPlayerLeave;
+        public Action LoadGameScene;
         
         public Action<List<float>, List<float>, List<int>> onReceiveTargets;
         TcpClient m_TcpClient;
@@ -57,7 +57,7 @@ namespace Game_Client.GameCode
         StreamReader m_Reader;
         StreamWriter m_Writer;
 
-        ShipGameScene shipgame;
+        
 
         ClientNetworking()
         {
@@ -133,7 +133,7 @@ namespace Game_Client.GameCode
         }
         private void TcpProcessServerResponse()
         {
-            string message;
+            string message = "";
             try
             {
                 
@@ -172,13 +172,18 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.PLAYING:
                             PlayingPacket play = (PlayingPacket)packet;
+
                             if (play.m_id == ClientID) // if client is joining game
                             {
                                 m_OpponentID = play.m_OppID;
+                                LoadGameScene?.Invoke();
+
                             }
                             else if (play.m_OppID == ClientID) // if client being joined
                             {
                                 m_OpponentID = play.m_id;
+                                LoadGameScene?.Invoke();
+
                             }
                             break;
                     }

@@ -216,8 +216,15 @@ namespace Game_Client
                     m_UI.SetTime(m_GameTimer);
 					if(m_Targets.Count == 0 || m_GameTimer <= 0.0f)
 					{
-						m_Player.Destroy();
-						m_GameModeState = GameModeState.ENDING;
+						if (m_Player == null)
+						{
+							break;
+						}
+						else
+						{
+							m_Player.Destroy();
+							m_GameModeState = GameModeState.ENDING;
+						}
 					}
 					break;
 
