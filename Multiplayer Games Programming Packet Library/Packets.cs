@@ -13,7 +13,8 @@ namespace Packet_Library
 		USERJOINED,
         BULLETFIRED,
 		TARGETS,
-		PLAYING
+		PLAYING,
+		LEAVEGAME
     }
 
 	public class Packet
@@ -116,6 +117,10 @@ namespace Packet_Library
                     {
                         return JsonSerializer.Deserialize<PlayingPacket>(root.GetRawText(), options);
                     }
+                    else if (typeProperty.GetByte() == (byte)PacketType.LEAVEGAME)
+                    {
+                        return JsonSerializer.Deserialize<LeaveGamePacket>(root.GetRawText(), options);
+                    }
                     // Add more types here
                 }
             }
@@ -191,7 +196,20 @@ namespace Packet_Library
 			OpponentID = oppID;
 		}
 	}
-    
+
+	public class LeaveGamePacket : Packet
+	{
+		[JsonPropertyName("ID")]
+		public int m_ID;
+		public LeaveGamePacket()
+		{
+			m_Type = PacketType.LEAVEGAME;
+		}
+		public LeaveGamePacket(int id)
+		{
+			m_ID = id;
+		}
+	}
 
 	public class BulletFired : Packet
 	{
@@ -240,17 +258,17 @@ namespace Packet_Library
 	{
 		[JsonPropertyName("ID")]
 		public int m_id;
-		[JsonPropertyName("Play ID")]
-		public int m_playID;
+		[JsonPropertyName("Oppenent ID")]
+		public int m_OppID;
 
 		public PlayingPacket()
 		{
 			m_Type = PacketType.PLAYING;
 		}
-		public PlayingPacket(int id, int playID)
+		public PlayingPacket(int id, int oppID)
 		{
             m_Type = PacketType.PLAYING;
-			m_id = id; m_playID = playID;
+			m_id = id; m_OppID = oppID;
         }
     }
 }

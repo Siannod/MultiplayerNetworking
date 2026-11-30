@@ -5,6 +5,7 @@ using Game_Client.GameCode.Prefabs;
 using Microsoft.Xna.Framework;
 using Myra.Graphics2D.UI;
 using nkast.Aether.Physics2D.Common;
+using nkast.Aether.Physics2D.Common.PhysicsLogic;
 using nkast.Aether.Physics2D.Dynamics;
 using Packet_Library;
 using System;
@@ -156,9 +157,7 @@ namespace Game_Client
 		}
 		public void MoveRemotePlayer(Vector2 position, float rotation)
 		{
-            Debug.WriteLine("ID; " + ClientNetworking.m_Instance.ClientID + " " + position.X + ", " + position.Y);
 			
-            //Rigidbody rb = m_RemoteShip.GetComponent<Rigidbody>();
             m_RemoteShip.GetComponent<Rigidbody>().UpdatePosition(position);
             m_RemoteShip.GetComponent<Rigidbody>().UpdateRotation(MathHelper.ToRadians(rotation));
         }
@@ -173,8 +172,10 @@ namespace Game_Client
         }
 		protected void NewBullet()
 		{
+			if (m_RemoteShip == null)
+				return;
+
             Vector2 firePoint = m_RemoteShip.m_Transform.Position + (-m_RemoteShip.m_Transform.Up * m_RemoteShip.GetComponent<SpriteRenderer>().m_ScaledSize);
-			
             
             GameObject go = GameObject.Instantiate<GameObject>(this, new Transform(firePoint, Vector2.One * 0.5f, m_RemoteShip.m_Transform.Rotation));
             go.m_Name = "ReplicatedBullet";
@@ -248,12 +249,19 @@ namespace Game_Client
 		}
 		void TargetDestroyed(int id, int score, int enemyScore)
 		{
-			m_Score += score;
-			m_EnemyScore += enemyScore;
-            Target target = m_Targets.Find(x => x.m_ID == id);
-			m_Targets.Remove(target);
-			target.m_GameObject.Destroy();
 			
+			try
+			{
+                m_Score += score;
+                m_EnemyScore += enemyScore;
+                Target target = m_Targets.Find(x => x.m_ID == id);
+                m_Targets.Remove(target);
+                target.m_GameObject.Destroy(); 
+			}
+			catch (Exception e)
+			{
+
+			}
 
 			m_UI.SetScore(m_Score);
 		}

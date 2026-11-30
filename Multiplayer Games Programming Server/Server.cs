@@ -167,7 +167,8 @@ namespace Game_Server
                                 if (m_Game[i] == -1) // if opponent in lobby without opponent
                                 {
                                     m_Game[i] = play.m_id; // set your id into game
-                                    m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); // 
+									
+                                    m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); 
                                     m_Clients[i].Send(new PlayingPacket(play.m_id, i));
 									joinedGame = true;
 									break;
@@ -176,6 +177,19 @@ namespace Game_Server
 							if(!joinedGame)
 								m_Game.TryAdd(play.m_id, -1);
 						break;
+						case PacketType.LOGIN:
+							LoginPacket leave = (LoginPacket)packet;
+							try
+							{
+								int t = 3;
+								m_Game.TryRemove(leave.ID, out t);
+							}
+							catch(Exception e)
+							{
+								Console.WriteLine("Failed to delete game");
+							}
+							
+							break;
                     }
                     
                 }

@@ -6,6 +6,7 @@ using Microsoft.Xna.Framework;
 using Game_Client.Core.Utilities;
 using Game_Client.GameCode;
 using Game_Client.Core;
+using Packet_Library;
 
 namespace Game_Client
 {
@@ -107,16 +108,21 @@ namespace Game_Client
 
             ScoreButton.Click += (s, a) =>
             {
-                m_Manager.LoadScene(new MenuScene(m_Manager));
+                GoToMenu();
             };
             WinnerButton.Click += (s, a) =>
             {
-                m_Manager.LoadScene(new MenuScene(m_Manager));
+                GoToMenu();
             };
         }
 
-        
-        
+        public void GoToMenu()
+        {
+            ClientNetworking.m_Instance.onPlayerLeave?.Invoke();
+            //ClientNetworking.m_Instance.TCPSendMessage(new LeaveGamePacket(ClientNetworking.m_Instance.ClientID).ToJson());
+            m_Manager.LoadScene(new MenuScene(m_Manager));
+        }
+
         public override void UIDraw(float deltaTime)
         {
             base.UIDraw(deltaTime);

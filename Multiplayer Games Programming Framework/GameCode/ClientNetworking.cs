@@ -47,6 +47,7 @@ namespace Game_Client.GameCode
         public Action onBulletFired;
         public Action<int> onNewUserJoined;
         public Action userPlaying;
+        public Action onPlayerLeave;
         
         public Action<List<float>, List<float>, List<int>> onReceiveTargets;
         TcpClient m_TcpClient;
@@ -64,14 +65,18 @@ namespace Game_Client.GameCode
             m_UdpClient = new UdpClient();
 
         }
-
+        public void PlayerLeaveGame()
+        {
+            m_OpponentID = -1;
+            TCPSendMessage(new LoginPacket(ClientNetworking.m_Instance.ClientID).ToJson());
+        }
         public bool Connect(string ip, int port)
         {
             try
             {
                 m_TcpClient.Connect(ip, port);
                 m_UdpClient.Connect(ip, port);
-
+                onPlayerLeave += PlayerLeaveGame;
                 m_Stream = m_TcpClient.GetStream();
                 m_Reader = new StreamReader(m_Stream, Encoding.UTF8);
                 m_Writer = new StreamWriter(m_Stream, Encoding.UTF8);
@@ -128,12 +133,13 @@ namespace Game_Client.GameCode
         }
         private void TcpProcessServerResponse()
         {
+            string message;
             try
             {
                 
                 while(m_TcpClient.Connected)
                 {
-                    string message = m_Reader.ReadLine();
+                    message = m_Reader.ReadLine();
                     Packet packet = Packet.Deserialise(message);
                     switch (packet.m_Type)
                     {
@@ -159,18 +165,18 @@ namespace Game_Client.GameCode
                             break;
                         case PacketType.TARGETS:
                             TargetPacket targetPacket = (TargetPacket)packet;
-                            if (m_OpponentID == targetPacket.m_id)
+                            if (m_OpponentID == targetPacket.m_id) 
                             {
                                 onReceiveTargets(targetPacket.m_x, targetPacket.m_y, targetPacket.m_scale);
                             }
                             break;
                         case PacketType.PLAYING:
                             PlayingPacket play = (PlayingPacket)packet;
-                            if (play.m_id == ClientID) // if second player to join
+                            if (play.m_id == ClientID) // if client is joining game
                             {
-                                m_OpponentID = play.m_playID;
+                                m_OpponentID = play.m_OppID;
                             }
-                            else if (play.m_playID == ClientID) // if person in lobby
+                            else if (play.m_OppID == ClientID) // if client being joined
                             {
                                 m_OpponentID = play.m_id;
                             }
@@ -182,6 +188,7 @@ namespace Game_Client.GameCode
             catch(Exception e)
             {
                 Debug.WriteLine("Error: " + e);
+                Debug.WriteLine(message);
             }
         }
 
