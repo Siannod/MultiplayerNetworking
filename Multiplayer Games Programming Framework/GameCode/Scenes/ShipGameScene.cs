@@ -248,31 +248,27 @@ namespace Game_Client
                     ClientNetworking.m_Instance.onReceiveTargets -= LoadTargets;
 					if (m_Score < m_EnemyScore) //if enemy scored higher
 					{ 
-						m_Score = m_EnemyScore; // set the enemy score to score
-						if (ClientNetworking.m_Instance.ClientID == 0) //if first user
-							m_EnemyScore = 1; // set enemy score, now storing winning player ID
-							// to 1
-                        else // else set it to 0
-							m_EnemyScore = 0;
-					}
-					else // if local player won
+						m_Manager.LoadScene(new EndScene(m_Manager, m_EnemyScore, ClientNetworking.m_Instance.m_OpponentID));
+                    }
+                    else // if local player won
 					{
-						// set enemyscore to local ID
-						m_EnemyScore = ClientNetworking.m_Instance.ClientID;
-					}
-                    m_Manager.LoadScene(new EndScene(m_Manager, m_Score, m_EnemyScore));
-					break;
+						m_Manager.LoadScene(new EndScene(m_Manager, m_Score, ClientNetworking.m_Instance.ClientID));
+                    }
+                    break;
 				default:
 					break;
 			}
 		}
-		void TargetDestroyed(int id, int score, int enemyScore)
+		void TargetDestroyed(int id, int score, bool isOpponent)
 		{
 			
 			try
 			{
-                m_Score += score;
-                m_EnemyScore += enemyScore;
+				if (isOpponent)
+					m_EnemyScore += score;
+				else
+					m_Score += score;
+
                 Target target = m_Targets.Find(x => x.m_ID == id);
                 m_Targets.Remove(target);
                 target.m_GameObject.Destroy(); 

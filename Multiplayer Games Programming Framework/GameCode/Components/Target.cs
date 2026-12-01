@@ -10,7 +10,7 @@ namespace Game_Client.GameCode.Components
         int m_Points;
         public int m_ID { get; private set; }
         
-        public Action<int, int, int> onDestroy;
+        public Action<int, int, bool> onDestroy;
         
         public Target(GameObject gameObject) : base(gameObject)
         {
@@ -26,13 +26,14 @@ namespace Game_Client.GameCode.Components
         {
             if ((other.Body.Tag as GameObject).m_Name == "Bullet")
             {
-                onDestroy.Invoke(m_ID, m_Points, 0);
+                
+                onDestroy.Invoke(m_ID, m_Points, false);
                 (sender.Body.Tag as GameObject).Destroy();
                 (other.Body.Tag as GameObject).Destroy();
             }
             else if ((other.Body.Tag as GameObject).m_Name == "ReplicatedBullet")
             {
-                onDestroy.Invoke(m_ID, 0 ,m_Points);
+                onDestroy.Invoke(m_ID, m_Points, true);
                 (sender.Body.Tag as GameObject).Destroy();
                 (other.Body.Tag as GameObject).Destroy();
             }
