@@ -118,7 +118,9 @@ namespace Game_Client
 
         public void GoToMenu()
         {
-            ClientNetworking.m_Instance.onPlayerLeave?.Invoke();
+            //ClientNetworking.m_Instance.onPlayerLeave?.Invoke();
+            ClientNetworking.m_Instance.m_OpponentID = -1;
+            ClientNetworking.m_Instance.TCPSendMessage(new LeaveGamePacket(ClientNetworking.m_Instance.ClientID).ToJson());
             //ClientNetworking.m_Instance.TCPSendMessage(new LeaveGamePacket(ClientNetworking.m_Instance.ClientID).ToJson());
             m_Manager.LoadScene(new MenuScene(m_Manager));
         }

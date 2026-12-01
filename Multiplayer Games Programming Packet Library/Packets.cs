@@ -233,7 +233,8 @@ namespace Packet_Library
 		public LeaveGamePacket(int id)
 		{
 			m_ID = id;
-		}
+            m_Type = PacketType.LEAVEGAME;
+        }
 	}
 
 	public class BulletFired : Packet

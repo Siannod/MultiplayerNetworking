@@ -165,8 +165,6 @@ namespace Game_Server
 								{
 									m_Clients[i].Send(bullet);
 								}
-								
-
 							}
 							break;
 						case PacketType.TARGETS:
@@ -202,12 +200,12 @@ namespace Game_Server
 							}
 
                             break;
-						case PacketType.LOGIN:
-							LoginPacket leave = (LoginPacket)packet;
+						case PacketType.LEAVEGAME:
+							LeaveGamePacket leave = (LeaveGamePacket)packet;
 							try
 							{
 								int t = 3;
-								m_Game.TryRemove(leave.ID, out t);
+								m_Game.TryRemove(leave.m_ID, out t);
 							}
 							catch(Exception e)
 							{

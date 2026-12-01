@@ -46,7 +46,7 @@ namespace Game_Client.GameCode
         public Action<Vector2, float> onRemoteShipMovement;
         public Action onBulletFired;
         public Action<int> onNewUserJoined;
-        public Action onPlayerLeave;
+
         public Action LoadWaitingScene;
         public Action LoadGameScene;
         
@@ -66,18 +66,14 @@ namespace Game_Client.GameCode
             m_UdpClient = new UdpClient();
 
         }
-        public void PlayerLeaveGame()
-        {
-            m_OpponentID = -1;
-            TCPSendMessage(new LoginPacket(ClientNetworking.m_Instance.ClientID).ToJson());
-        }
+
         public bool Connect(string ip, int port)
         {
             try
             {
                 m_TcpClient.Connect(ip, port);
                 m_UdpClient.Connect(ip, port);
-                onPlayerLeave += PlayerLeaveGame;
+
                 m_Stream = m_TcpClient.GetStream();
                 m_Reader = new StreamReader(m_Stream, Encoding.UTF8);
                 m_Writer = new StreamWriter(m_Stream, Encoding.UTF8);
