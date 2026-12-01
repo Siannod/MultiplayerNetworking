@@ -13,7 +13,7 @@ namespace Game_Server
 	internal class Server
 	{
 		TcpListener m_TcpListener;
-		int m_id;
+		int m_nextID;
 
 		ConcurrentDictionary<int, ConnectedUser> m_Clients;
         ConcurrentDictionary<int, int> m_Game;
@@ -27,7 +27,7 @@ namespace Game_Server
 			IPAddress ip = IPAddress.Parse(ipAddress);
 			m_TcpListener = new TcpListener(ip, port);
 			m_UdpListener = new UdpClient(port);
-            m_id = 0;
+            m_nextID = 0;
 
 		}
 
@@ -40,13 +40,16 @@ namespace Game_Server
                 while (true)
 				{
 					Socket socket = m_TcpListener.AcceptSocket();
-					ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_id, -1);
-
-					m_Clients.TryAdd(m_id, u);
-					m_Clients[m_id].t.Start(m_id);
-					LoginPacket log = new LoginPacket(m_id);
-					m_Clients[m_id].Send(log);
-					m_id++;
+					ConnectedUser u = new ConnectedUser(socket, ClientMethod, m_nextID);
+					
+					// adds client to dictionary with ID as key
+					m_Clients.TryAdd(m_nextID, u);
+					// starts up the users thread
+					m_Clients[m_nextID].t.Start(m_nextID);
+					// sends packet to user with given ID
+					m_Clients[m_nextID].Send(new LoginPacket(m_nextID));
+					// increases the next ID
+                    m_nextID++;
 
 				}
 

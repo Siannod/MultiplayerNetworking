@@ -25,8 +25,8 @@ namespace Game_Client
 		
 		GameModeState m_GameModeState;
 
-		public Action<int> test;
-		static float m_GameTimerStart = 100000.0f;
+		
+		static float m_GameTimerStart = 30.0f;
         float m_GameTimerCurrent = m_GameTimerStart;
         int m_Score;
 		int m_EnemyScore;
