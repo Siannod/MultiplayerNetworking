@@ -18,7 +18,7 @@ namespace Game_Client
 		ShipGO m_Player;
 		GameObject m_RemoteShip;
 
-		int m_playerCount;
+		
         ShipGameModeUI m_UI;
 		List<Target> m_Targets; 
 		Random m_Random = new Random();
@@ -36,7 +36,7 @@ namespace Game_Client
         public ShipGameScene(SceneManager manager) : base(manager)
 		{
 			m_GameModeState = GameModeState.AWAKE;
-			m_Score = 0; m_EnemyScore = 0; m_playerCount = 0;
+			m_Score = 0; m_EnemyScore = 0; 
 			m_Targets = new List<Target>();
 			m_Bullets = new List<GameObject>();
             ClientNetworking.m_Instance.onNewUserJoined += LoadNewUser;

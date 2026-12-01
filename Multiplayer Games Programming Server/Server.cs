@@ -14,7 +14,7 @@ namespace Game_Server
 	{
 		TcpListener m_TcpListener;
 		int m_id;
-		int m_playing;
+
 		ConcurrentDictionary<int, ConnectedUser> m_Clients;
         ConcurrentDictionary<int, int> m_Game;
 
@@ -28,7 +28,7 @@ namespace Game_Server
 			m_TcpListener = new TcpListener(ip, port);
 			m_UdpListener = new UdpClient(port);
             m_id = 0;
-			m_playing = 0;
+
 		}
 
 		public void Start()
@@ -78,7 +78,6 @@ namespace Game_Server
 								if (posPack.OpponentID == i)
 								{
                                     m_UdpListener.SendAsync(receivedData, receivedData.Length, m_Clients[i].receiveResult.RemoteEndPoint);
-
                                 }
                             }
                             break;
@@ -92,30 +91,6 @@ namespace Game_Server
                                 }
                             }
                             break;
-                        case PacketType.PLAYING:
-                            PlayingPacket play = (PlayingPacket)packet;
-                            bool joinedGame = false;
-                            foreach (int i in m_Game.Keys)
-                            {
-                                if (m_Game[i] == -1) // if opponent in lobby without opponent
-                                {
-                                    m_Game[i] = play.m_id; // set your id into game
-                                                           // client joining send packet
-                                    m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i));
-                                    // client in game send packet
-                                    m_Clients[i].Send(new PlayingPacket(play.m_id, i));
-                                    joinedGame = true;
-                                    break;
-                                }
-                            }
-                            if (!joinedGame)
-                            {
-                                m_Game.TryAdd(play.m_id, -1);
-                                m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, -1));
-                            }
-
-                            break;
-
                     }
                 }
                 catch (Exception e)
@@ -180,15 +155,17 @@ namespace Game_Server
 						case PacketType.PLAYING:
 							PlayingPacket play = (PlayingPacket)packet;
 							bool joinedGame = false;
+							// loops through all open games
                             foreach (int i in m_Game.Keys)
                             {
-                                if (m_Game[i] == -1) // if opponent in lobby without opponent
+                                // if opponent space empty
+                                if (m_Game[i] == -1) 
                                 {
-                                    m_Game[i] = play.m_id; // set your id into game
-									// client joining send packet
+                                    // set local id into game
+                                    m_Game[i] = play.m_id; 
+									// clients each send packet with opponent data
                                     m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); 
-									// client in game send packet
-                                    m_Clients[i].Send(new PlayingPacket(play.m_id, i));
+                                    m_Clients[i].Send(new PlayingPacket(i, play.m_id));
 									joinedGame = true;
 									break;
                                 }

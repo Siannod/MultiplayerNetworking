@@ -106,7 +106,6 @@ namespace Game_Client.GameCode
                     byte[] receivedData = receiveResult.Buffer;
 
                     string message = Encoding.UTF8.GetString(receivedData, 0, receivedData.Length);
-                    //Console.WriteLine("UDP Message Received: " + message);
                     Packet packet = Packet.Deserialise(message);
                     switch(packet.m_Type)
                     {
@@ -174,13 +173,13 @@ namespace Game_Client.GameCode
                             {
                                 m_OpponentID = play.m_OppID;
                                 LoadWaitingScene?.Invoke();
-
                             }
                             else if (play.m_OppID == ClientID) // if client being joined
                             {
                                 m_OpponentID = play.m_id;
                                 LoadWaitingScene?.Invoke();
                             }
+
                             break;
                         case PacketType.GAMEREADY:
                             GameReadyPacket game = (GameReadyPacket)packet;
