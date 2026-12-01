@@ -94,6 +94,31 @@ namespace Game_Server
                                 }
                             }
                             break;
+                        case PacketType.PLAYING:
+                            PlayingPacket play = (PlayingPacket)packet;
+                            bool joinedGame = false;
+                            // loops through all open games
+                            foreach (int i in m_Game.Keys)
+                            {
+                                // if opponent space empty
+                                if (m_Game[i] == -1)
+                                {
+                                    // set local id into game
+                                    m_Game[i] = play.m_id;
+                                    // clients each send packet with opponent data
+                                    m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i));
+                                    m_Clients[i].Send(new PlayingPacket(i, play.m_id));
+                                    joinedGame = true;
+                                    break;
+                                }
+                            }
+                            if (!joinedGame)
+                            {
+                                m_Game.TryAdd(play.m_id, -1);
+                                m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, -1));
+                            }
+
+                            break;
                     }
                 }
                 catch (Exception e)
@@ -155,31 +180,7 @@ namespace Game_Server
 								}
 							}
                         break;
-						case PacketType.PLAYING:
-							PlayingPacket play = (PlayingPacket)packet;
-							bool joinedGame = false;
-							// loops through all open games
-                            foreach (int i in m_Game.Keys)
-                            {
-                                // if opponent space empty
-                                if (m_Game[i] == -1) 
-                                {
-                                    // set local id into game
-                                    m_Game[i] = play.m_id; 
-									// clients each send packet with opponent data
-                                    m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, i)); 
-                                    m_Clients[i].Send(new PlayingPacket(i, play.m_id));
-									joinedGame = true;
-									break;
-                                }
-                            }
-							if(!joinedGame)
-							{
-								m_Game.TryAdd(play.m_id, -1);
-								m_Clients[play.m_id].Send(new PlayingPacket(play.m_id, -1));
-							}
-
-                            break;
+						
 						case PacketType.LEAVEGAME:
 							LeaveGamePacket leave = (LeaveGamePacket)packet;
 							try
